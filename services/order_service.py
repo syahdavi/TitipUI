@@ -44,3 +44,19 @@ def verify_pin(saved_pin, entered_pin):
     entered = (entered_pin or "").strip()
     return bool(saved_pin and len(entered) == 4 and entered.isascii()
                 and entered.isdigit() and secrets.compare_digest(saved_pin, entered))
+
+
+def change_status(order_id, new_status):
+    """Simpan transisi yang sah beserta perubahan sebelumnya pada koneksi ini."""
+    db = get_db()
+    row = db.execute("SELECT status FROM orders WHERE id = ?", (order_id,)).fetchone()
+    if row is None or not can_change_status(row["status"], new_status):
+        return False
+    updated = db.execute(
+        "UPDATE orders SET status = ? WHERE id = ? AND status = ?",
+        (new_status, order_id, row["status"]),
+    )
+    if updated.rowcount != 1:
+        return False
+    db.commit()
+    return True
