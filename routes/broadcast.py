@@ -15,11 +15,12 @@ def feed():
     """Halaman feed Menu Siaran (dikerjakan Anggota 2 di CP4)."""
     rekomendasi_fee = hitung_rekomendasi_fee(30000, 2)
     status_cod = cek_batas_cod(30000)
+    info_kalkulator = f" | Rekomendasi Fee: Rp{rekomendasi_fee:,} | COD: {status_cod['pesan']}"
     return render_template(
         "placeholder.html",
         page_title="Menu Siaran (Request Titip)",
         owner="Anggota 2 (Mode 1)",
-        description="Daftar pesanan titip terbuka lengkap dengan pencarian, filter, ambil langsung, dan tawar fee.",
+        description="Daftar pesanan titip terbuka lengkap dengan pencarian, filter, ambil langsung, dan tawar fee." + info_kalkulator,
         rekomendasi_fee=rekomendasi_fee,
         status_cod=status_cod,
     )
