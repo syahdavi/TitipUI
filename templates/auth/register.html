@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Daftar Akun — TitipUI{% endblock %}
+
+{% block main_class %}flex items-center justify-center px-4 sm:px-8 lg:px-12 py-12 lg:py-14{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-3xl bg-surface border border-line rounded-2xl p-6 sm:p-10 shadow-sm flex flex-col gap-8">
+  <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 border-b border-line pb-6">
+    <div class="flex flex-col gap-1.5">
+      <h1 class="font-headline text-headline-lg text-navy">Daftar Akun TitipUI</h1>
+      <p class="text-body-md text-ink-muted text-balance">
+        1 akun langsung aktif sebagai Penitip dan Agen Jastip antar-kantin UI.
+      </p>
+    </div>
+    <div class="inline-flex items-center gap-2 self-start px-3.5 py-2 rounded-xl bg-makara-soft border border-makara/60 text-navy shrink-0">
+      <span class="material-symbols-outlined text-lg">verified_user</span>
+      <span class="text-label-sm">Wajib @ui.ac.id &amp; NPM</span>
+    </div>
+  </div>
+
+  {% if errors %}
+    <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-5 py-4 text-body-md text-rose-900">
+      <p class="font-semibold flex items-center gap-2 mb-1.5">
+        <span class="material-symbols-outlined text-lg text-rose-600">error</span>
+        <span>Periksa kembali data pendaftaranmu:</span>
+      </p>
+      <ul class="list-disc pl-6 space-y-1 text-sm">
+        {% for err in errors %}
+          <li>{{ err }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('auth.register') }}" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- 1. Nama Lengkap -->
+    <div class="flex flex-col gap-1.5">
+      <label for="reg-nama" class="text-label-md text-navy">Nama Lengkap</label>
+      <input id="reg-nama" name="nama" type="text" required
+             value="{{ form_data.get('nama', '') }}"
+             placeholder="Andi Pratama"
+             class="w-full rounded-xl border-line bg-canvas px-4 py-3 text-body-md text-navy placeholder:text-ink-subtle focus:border-navy focus:ring-navy">
+    </div>
+
+    <!-- 2. NPM (10 digit) -->
+    <div class="flex flex-col gap-1.5">
+      <label for="reg-npm" class="text-label-md text-navy">NPM (10 digit)</label>
+      <input id="reg-npm" name="npm" type="text" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required
+             value="{{ form_data.get('npm', '') }}"
+             placeholder="2406123456"
+             class="w-full rounded-xl border-line bg-canvas px-4 py-3 font-mono text-body-md text-navy placeholder:text-ink-subtle focus:border-navy focus:ring-navy">
+      <span class="text-label-sm text-ink-subtle">Tepat 10 digit angka sesuai kartu mahasiswa UI.</span>
+    </div>
+
+    <!-- 3. Email UI (@ui.ac.id) -->
+    <div class="flex flex-col gap-1.5">
+      <label for="reg-email" class="text-label-md text-navy">Email UI (@ui.ac.id)</label>
+      <input id="reg-email" name="email_ui" type="email" required
+             value="{{ form_data.get('email_ui', '') }}"
+             placeholder="andi.pratama@ui.ac.id"
+             class="w-full rounded-xl border-line bg-canvas px-4 py-3 text-body-md text-navy placeholder:text-ink-subtle focus:border-navy focus:ring-navy">
+    </div>
+
+    <!-- 4. Fakultas (Dropdown dari constants.FAKULTAS_LIST) -->
+    <div class="flex flex-col gap-1.5">
+      <label for="reg-fakultas" class="text-label-md text-navy">Fakultas</label>
+      <select id="reg-fakultas" name="fakultas" required
+              class="w-full rounded-xl border-line bg-canvas px-4 py-3 text-body-md text-navy focus:border-navy focus:ring-navy">
+        <option value="" disabled {% if not form_data.get('fakultas') %}selected{% endif %}>Pilih fakultas</option>
+        {% for fak in fakultas_list %}
+          <option value="{{ fak }}" {% if form_data.get('fakultas') == fak %}selected{% endif %}>{{ fak }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- 5. Nomor WhatsApp -->
+    <div class="md:col-span-2 flex flex-col gap-1.5">
+      <label for="reg-wa" class="text-label-md text-navy">Nomor WhatsApp</label>
+      <input id="reg-wa" name="no_wa" type="tel" required
+             value="{{ form_data.get('no_wa', '') }}"
+             placeholder="081234567890"
+             class="w-full rounded-xl border-line bg-canvas px-4 py-3 font-mono text-body-md text-navy placeholder:text-ink-subtle focus:border-navy focus:ring-navy">
+      <span class="text-label-sm text-ink-subtle">Diawali 08 atau 628 (10–14 digit). Hanya tampil ke lawan transaksi setelah pesanan disetujui.</span>
+    </div>
+
+    <!-- 6. Password -->
+    <div class="flex flex-col gap-1.5">
+      <label for="reg-password" class="text-label-md text-navy">Password (min. 8 karakter huruf &amp; angka)</label>
+      <div class="relative">
+        <input id="reg-password" name="password" type="password" minlength="8" required
+               placeholder="Minimal 8 karakter huruf &amp; angka"
+               class="w-full rounded-xl border-line bg-canvas px-4 py-3 pr-11 text-body-md text-navy placeholder:text-ink-subtle focus:border-navy focus:ring-navy">
+        <button type="button" aria-label="Tampilkan atau sembunyikan password"
+                onclick="togglePassword('reg-password', this)"
+                class="absolute inset-y-0 right-3 flex items-center text-ink-subtle hover:text-navy">
+          <span class="material-symbols-outlined text-xl">visibility</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 7. Konfirmasi Password -->
+    <div class="flex flex-col gap-1.5">
+      <label for="reg-password-confirm" class="text-label-md text-navy">Konfirmasi Password</label>
+      <div class="relative">
+        <input id="reg-password-confirm" name="confirm_password" type="password" minlength="8" required
+               placeholder="Ulangi password Anda"
+               class="w-full rounded-xl border-line bg-canvas px-4 py-3 pr-11 text-body-md text-navy placeholder:text-ink-subtle focus:border-navy focus:ring-navy">
+        <button type="button" aria-label="Tampilkan atau sembunyikan konfirmasi password"
+                onclick="togglePassword('reg-password-confirm', this)"
+                class="absolute inset-y-0 right-3 flex items-center text-ink-subtle hover:text-navy">
+          <span class="material-symbols-outlined text-xl">visibility</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Submit & Link Login -->
+    <div class="md:col-span-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-4 pt-4 border-t border-line">
+      <p class="text-body-md text-ink-muted text-center sm:text-left">
+        Sudah punya akun?
+        <a href="{{ url_for('auth.login') }}"
+           class="font-semibold text-navy underline decoration-makara decoration-2 underline-offset-4 hover:text-ink-muted">
+          Masuk di sini
+        </a>
+      </p>
+      <button type="submit"
+              class="px-8 py-3.5 rounded-xl bg-makara hover:bg-makara-hover text-navy font-headline text-title-sm font-bold transition-colors whitespace-nowrap">
+        Buat Akun
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function togglePassword(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('.material-symbols-outlined');
+    const isHidden = input.type === 'password';
+    input.type = isHidden ? 'text' : 'password';
+    icon.textContent = isHidden ? 'visibility_off' : 'visibility';
+  }
+</script>
+{% endblock %}
