@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block title %}Pesanan #{{ order["id"] }} — Menu Siaran TitipUI{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <!-- Breadcrumb kembali -->
+  <div>
+    <a href="{{ url_for('broadcast.feed') }}"
+       class="inline-flex items-center gap-1.5 text-label-md text-ink-muted hover:text-navy transition-colors">
+      <span class="material-symbols-outlined text-lg">arrow_back</span>
+      <span>Kembali ke Menu Siaran</span>
+    </a>
+  </div>
+
+  <!-- Layout 2 Kolom (responsif untuk demo 2 tab berdampingan) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Kolom Kiri: Info Lengkap Pesanan -->
+    <section class="lg:col-span-7 bg-surface border border-line rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col gap-6">
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-5">
+        <div class="flex items-start gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-navy text-makara flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-2xl">storefront</span>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="font-headline text-headline-md text-navy">{{ order["nama_kantin"] }}</h1>
+              <span class="font-mono text-label-sm text-ink-subtle">#{{ order["id"] }}</span>
+            </div>
+            <p class="text-label-sm text-ink-muted mt-0.5">
+              {{ order["canteen_fakultas"] }} UI
+              {% if order["canteen_lokasi"] %} &bull; {{ order["canteen_lokasi"] }}{% endif %}
+            </p>
+          </div>
+        </div>
+        <span class="px-3 py-1 rounded-full border text-label-sm {{ status_class }}">
+          {{ status_label }}
+        </span>
+      </div>
+
+      <!-- Detail Menu -->
+      <div class="rounded-2xl bg-canvas border border-line p-5 flex flex-col gap-2">
+        <span class="text-label-sm text-ink-subtle uppercase tracking-wide">Daftar Pesanan</span>
+        <p class="font-headline text-title-sm text-navy">{{ order["items_desc"] }}</p>
+        {% if order["notes"] %}
+          <p class="text-body-md text-ink-muted border-t border-line pt-2 mt-1">
+            <strong class="text-navy">Catatan:</strong> {{ order["notes"] }}
+          </p>
+        {% endif %}
+      </div>
+
+      <!-- Rute & Waktu -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="rounded-xl border border-line p-4 flex items-start gap-3">
+          <span class="material-symbols-outlined text-xl text-navy mt-0.5">location_on</span>
+          <div>
+            <p class="text-label-sm text-ink-subtle">Lokasi Serah-Terima</p>
+            <p class="text-label-md text-navy">{{ order["pickup_location"] }} UI</p>
+            {% if order["pickup_detail"] %}
+              <p class="text-label-sm text-ink-muted mt-0.5">{{ order["pickup_detail"] }}</p>
+            {% endif %}
+          </div>
+        </div>
+        <div class="rounded-xl border border-line p-4 flex items-start gap-3">
+          <span class="material-symbols-outlined text-xl text-navy mt-0.5">schedule</span>
+          <div>
+            <p class="text-label-sm text-ink-subtle">Target Pengambilan</p>
+            <p class="font-mono text-label-md text-navy">{{ order["pickup_time"] }} WIB</p>
+            <p class="text-label-sm text-ink-muted mt-0.5">Disiarkan {{ created_label }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Harga & Fee -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="rounded-xl border border-line p-4">
+          <p class="text-label-sm text-ink-subtle">Estimasi Belanja</p>
+          <p class="font-mono text-headline-md text-navy tabular-nums mt-1">{{ order["estimated_price"] | rupiah }}</p>
+        </div>
+        <div class="rounded-xl bg-makara-soft/75 border border-makara/60 p-4">
+          <p class="text-label-sm text-navy/80">
+            {% if order["agreed_fee"] is not none %}Fee Disepakati{% else %}Usulan Fee Awal{% endif %}
+          </p>
+          <p class="font-mono text-headline-md text-navy tabular-nums mt-1">
+            {{ (order["agreed_fee"] if order["agreed_fee"] is not none else (order["proposed_fee"] or 0)) | rupiah }}
+          </p>
+        </div>
+        <div class="rounded-xl bg-canvas border border-line p-4">
+          <p class="text-label-sm text-ink-subtle">Rekomendasi Sistem</p>
+          <p class="font-mono text-headline-md text-ink-muted tabular-nums mt-1">{{ recommended_fee | rupiah }}</p>
+        </div>
+      </div>
+
+      <!-- Profil Singkat Penitip -->
+      <div class="pt-4 border-t border-line flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-navy text-makara font-headline text-label-md flex items-center justify-center shrink-0">
+            {{ order["requester_nama"][0] | upper }}
+          </div>
+          <div>
+            <p class="text-label-sm text-ink-subtle">Penitip</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <a href="{{ url_for('profile.view_profile', user_id=order['requester_id']) }}"
+                 class="font-headline text-title-sm text-navy hover:underline decoration-makara decoration-2 underline-offset-2">
+                {{ order["requester_nama"] }}
+              </a>
+              <span class="text-label-sm text-ink-muted">({{ order["requester_fakultas"] }} UI)</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-full border text-label-sm {{ req_badge_class }}">
+            {{ req_stats["badge"] }}
+          </span>
+          {% if req_stats["avg_rating"] > 0 %}
+            <span class="inline-flex items-center gap-0.5 font-mono text-label-sm text-navy">
+              <span class="material-symbols-outlined text-base text-makara" style="font-variation-settings: 'FILL' 1;">star</span>
+              {{ "%.1f"|format(req_stats["avg_rating"]) }}
+            </span>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <!-- Kolom Kanan: Panel Aksi / Daftar Tawaran -->
+    <aside class="lg:col-span-5 flex flex-col gap-5">
+
+      {% if not is_open %}
+        <!-- Pesanan sudah disetujui / selesai / dibatalkan -->
+        <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-navy text-makara flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-xl">check_circle</span>
+            </div>
+            <div>
+              <h2 class="font-headline text-title-sm text-navy">
+                {% if order["status"] == "dibatalkan" %}Pesanan Dibatalkan{% else %}Pesanan Sudah Diambil{% endif %}
+              </h2>
+              <p class="text-label-sm text-ink-muted">Status saat ini: <strong>{{ status_label }}</strong></p>
+            </div>
+          </div>
+          {% if order["runner_nama"] %}
+            <div class="rounded-xl bg-canvas border border-line p-4 text-sm">
+              <span class="text-ink-subtle">Agen Jastip:</span>
+              <a href="{{ url_for('profile.view_profile', user_id=order['runner_id']) }}"
+                 class="font-semibold text-navy hover:underline ml-1">
+                {{ order["runner_nama"] }} ({{ order["runner_fakultas"] }} UI)
+              </a>
+            </div>
+          {% endif %}
+          {% if is_requester or is_runner %}
+            <a href="{{ tracking_url }}"
+               class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-makara hover:bg-makara-hover text-navy font-headline text-label-md font-bold transition-colors">
+              <span class="material-symbols-outlined text-lg">local_shipping</span>
+              <span>Buka Halaman Pelacakan</span>
+            </a>
+          {% endif %}
+        </div>
+
+      {% elif not user %}
+        <!-- Pengunjung belum login -->
+        <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col gap-4 text-center">
+          <div class="w-12 h-12 rounded-xl bg-navy text-makara flex items-center justify-center mx-auto">
+            <span class="material-symbols-outlined text-2xl">lock</span>
+          </div>
+          <h2 class="font-headline text-headline-md text-navy">Ingin Ambil Pesanan Ini?</h2>
+          <p class="text-body-md text-ink-muted">
+            Login dengan akun <code>@ui.ac.id</code> untuk mengambil pesanan langsung atau mengajukan tawar fee.
+          </p>
+          <a href="{{ url_for('auth.login') }}"
+             class="px-6 py-3 rounded-xl bg-makara hover:bg-makara-hover text-navy font-headline text-label-md font-bold transition-colors">
+            Masuk untuk Melanjutkan
+          </a>
+        </div>
+
+      {% elif not is_requester %}
+        <!-- Tampilan Agen (bukan penitip) -->
+        <div class="bg-navy text-white border border-navy rounded-2xl p-6 shadow-sm flex flex-col gap-4">
+          <div>
+            <span class="text-label-sm text-makara font-mono">OPSI CEPAT</span>
+            <h2 class="font-headline text-headline-md text-white mt-1">Ambil Langsung</h2>
+            <p class="text-sm text-slate-300 mt-1">
+              Setuju dengan usulan fee awal <strong class="font-mono text-makara">{{ (order["proposed_fee"] or 0) | rupiah }}</strong>?
+              Pesanan langsung jadi milikmu dan PIN serah-terima akan dibuat.
+            </p>
+          </div>
+          <form method="post" action="{{ url_for('broadcast.take_order', order_id=order['id']) }}"
+                onsubmit="return confirm('Yakin ambil langsung pesanan ini dengan fee {{ (order['proposed_fee'] or 0) | rupiah }}?');">
+            <button type="submit"
+                    class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-makara hover:bg-makara-hover text-navy font-headline text-title-sm font-bold transition-colors">
+              <span class="material-symbols-outlined text-xl">bolt</span>
+              <span>Ambil Langsung ({{ (order["proposed_fee"] or 0) | rupiah }})</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col gap-4">
+          <div>
+            <h2 class="font-headline text-headline-md text-navy">Ajukan Tawar Fee</h2>
+            <p class="text-label-sm text-ink-muted mt-0.5">
+              Rekomendasi wajar sistem: <strong class="font-mono text-navy">{{ recommended_fee | rupiah }}</strong>
+            </p>
+          </div>
+
+          {% if my_pending_offer %}
+            <div class="rounded-xl bg-makara-soft/70 border border-makara p-4 text-sm text-navy flex flex-col gap-1">
+              <p class="font-semibold flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-lg">hourglass_top</span>
+                <span>Tawaranmu sedang menunggu penitip</span>
+              </p>
+              <p class="font-mono font-bold text-base">{{ my_pending_offer["offered_fee"] | rupiah }}</p>
+              {% if my_pending_offer["message"] %}
+                <p class="text-ink-muted italic">"{{ my_pending_offer["message"] }}"</p>
+              {% endif %}
+            </div>
+          {% else %}
+            <form method="post" action="{{ url_for('broadcast.make_offer', order_id=order['id']) }}" class="flex flex-col gap-4">
+              <div class="flex flex-col gap-1.5">
+                <label for="offer-fee" class="text-label-md text-navy">Nominal Fee Tawaran (Rp)</label>
+                <input id="offer-fee" name="offered_fee" type="number" min="500" step="500" required
+                       value="{{ recommended_fee }}"
+                       class="w-full rounded-xl border-line bg-canvas px-4 py-3 font-mono text-body-md text-navy focus:border-navy focus:ring-navy">
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="offer-msg" class="text-label-md text-navy">
+                  Pesan Singkat <span class="text-ink-subtle font-normal">(opsional, maks. {{ max_offer_msg_len }} karakter)</span>
+                </label>
+                <textarea id="offer-msg" name="message" rows="3" maxlength="{{ max_offer_msg_len }}"
+                          placeholder="Misal: Lagi antre di kantin nih, bisa sekalian antar jam 12.10."
+                          class="w-full rounded-xl border-line bg-canvas px-4 py-3 text-body-md text-navy placeholder:text-ink-subtle focus:border-navy focus:ring-navy resize-none"></textarea>
+              </div>
+              <button type="submit"
+                      class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-navy hover:bg-navy-light text-white font-headline text-label-md transition-colors">
+                <span class="material-symbols-outlined text-lg text-makara">send</span>
+                <span>Kirim Tawaran Fee</span>
+              </button>
+            </form>
+          {% endif %}
+        </div>
+
+      {% else %}
+        <!-- Tampilan Penitip: Daftar Tawaran Masuk -->
+        <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-2 border-b border-line pb-3">
+            <div>
+              <h2 class="font-headline text-headline-md text-navy">Tawaran Masuk</h2>
+              <p class="text-label-sm text-ink-muted">Menerima 1 tawaran otomatis menolak tawaran lain.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-makara-soft border border-makara font-mono text-label-sm text-navy">
+              {{ pending_offers | length }}
+            </span>
+          </div>
+
+          {% if pending_offers %}
+            <div class="flex flex-col gap-3">
+              {% for offer in pending_offers %}
+                <div class="rounded-xl bg-canvas border border-line p-4 flex flex-col gap-3">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <a href="{{ url_for('profile.view_profile', user_id=offer['runner_id']) }}"
+                         class="font-headline text-title-sm text-navy hover:underline decoration-makara decoration-2 underline-offset-2">
+                        {{ offer["runner_nama"] }}
+                      </a>
+                      <p class="text-label-sm text-ink-subtle">{{ offer["runner_fakultas"] }} UI &bull; {{ offer["waktu"] }}</p>
+                      <span class="mt-1 inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-semibold {{ offer['runner_badge_class'] }}">
+                        {{ offer["runner_badge"] }}
+                      </span>
+                    </div>
+                    <span class="font-mono text-headline-md text-navy font-bold tabular-nums shrink-0">
+                      {{ offer["offered_fee"] | rupiah }}
+                    </span>
+                  </div>
+                  {% if offer["message"] %}
+                    <p class="text-sm text-ink-muted italic">"{{ offer["message"] }}"</p>
+                  {% endif %}
+                  <div class="grid grid-cols-2 gap-2 pt-1">
+                    <form method="post" action="{{ url_for('broadcast.accept_offer', offer_id=offer['id']) }}"
+                          onsubmit="return confirm('Terima tawaran {{ offer['runner_nama'] }} sebesar {{ offer['offered_fee'] | rupiah }}? Tawaran lain akan otomatis ditolak.');">
+                      <button type="submit"
+                              class="w-full py-2.5 rounded-xl bg-makara hover:bg-makara-hover text-navy text-label-sm font-bold transition-colors">
+                        Terima
+                      </button>
+                    </form>
+                    <form method="post" action="{{ url_for('broadcast.reject_offer', offer_id=offer['id']) }}">
+                      <button type="submit"
+                              class="w-full py-2.5 rounded-xl border border-line bg-surface hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-label-sm text-ink-muted transition-colors">
+                        Tolak
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="rounded-xl border border-dashed border-line bg-canvas p-6 text-center text-sm text-ink-muted">
+              Belum ada tawaran masuk. Agen dapat mengambil langsung atau mengajukan tawar fee kapan saja.
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <!-- Riwayat Tawaran (untuk transparansi, tampil jika ada yang sudah diterima/ditolak) -->
+      {% if history_offers and (is_requester or is_runner) %}
+        <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col gap-3">
+          <h3 class="font-headline text-title-sm text-ink-muted">Riwayat Tawaran</h3>
+          <div class="flex flex-col divide-y divide-line">
+            {% for offer in history_offers %}
+              <div class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3 text-sm opacity-80">
+                <div class="min-w-0">
+                  <p class="font-medium text-navy truncate">{{ offer["runner_nama"] }}</p>
+                  {% if offer["message"] %}
+                    <p class="text-xs text-ink-subtle truncate">"{{ offer["message"] }}"</p>
+                  {% endif %}
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="font-mono text-ink-muted tabular-nums">{{ offer["offered_fee"] | rupiah }}</span>
+                  {% if offer["offer_status"] == "accepted" %}
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">Diterima</span>
+                  {% else %}
+                    <span class="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-500 text-xs font-semibold">Ditolak</span>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+    </aside>
+  </div>
+
+</div>
+{% endblock %}
