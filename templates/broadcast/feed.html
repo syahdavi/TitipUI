@@ -1,10 +1,236 @@
 {% extends "base.html" %}
 
+{% block title %}Menu Siaran (Request Titip) — TitipUI{% endblock %}
+
 {% block content %}
-<section class="container py-4">
-  <h1>{{ page_title }}</h1>
-  <p>{{ description }}</p>
-  <p><strong>Rekomendasi Fee:</strong> Rp{{ rekomendasi_fee }}</p>
-  <p><strong>Status COD:</strong> {{ status_cod.pesan }}</p>
-</section>
+<div class="flex flex-col gap-8">
+
+  <!-- Header Halaman -->
+  <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+    <div>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-navy text-makara font-mono text-label-sm mb-2">
+        MODE 1 &middot; SIARAN
+      </div>
+      <h1 class="font-headline text-headline-lg text-navy">Menu Siaran (Request Titip)</h1>
+      <p class="text-body-md text-ink-muted mt-1">
+        Ambil pesanan teman sekampus yang searah dengan jadwalmu, atau siarkan pesanan titipmu sendiri.
+      </p>
+    </div>
+    <a href="{{ url_for('broadcast.new_order') }}"
+       class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-makara hover:bg-makara-hover text-navy font-headline text-label-md font-bold transition-colors whitespace-nowrap shrink-0 shadow-sm">
+      <span class="material-symbols-outlined text-xl">add_circle</span>
+      <span>Buat Pesanan Titip</span>
+    </a>
+  </div>
+
+  <!-- Bar Pencarian & Filter (GET Query String) -->
+  <section class="bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-sm">
+    <form method="get" action="{{ url_for('broadcast.feed') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+      <!-- Kata kunci -->
+      <div class="lg:col-span-4 flex flex-col gap-1.5">
+        <label for="f-q" class="text-label-sm text-navy">Cari Menu / Lokasi</label>
+        <div class="relative">
+          <span class="material-symbols-outlined text-lg text-ink-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+          <input id="f-q" name="q" type="text" value="{{ filters['q'] }}"
+                 placeholder="Misal: ayam geprek, soto, Fasilkom..."
+                 class="w-full rounded-xl border-line bg-canvas pl-10 pr-4 py-2.5 text-body-md text-navy placeholder:text-ink-subtle focus:border-navy focus:ring-navy">
+        </div>
+      </div>
+
+      <!-- Kantin -->
+      <div class="lg:col-span-3 flex flex-col gap-1.5">
+        <label for="f-canteen" class="text-label-sm text-navy">Kantin Tujuan</label>
+        <select id="f-canteen" name="canteen_id"
+                class="w-full rounded-xl border-line bg-canvas px-3.5 py-2.5 text-body-md text-navy focus:border-navy focus:ring-navy">
+          <option value="">Semua Kantin UI</option>
+          {% for c in canteens %}
+            <option value="{{ c['id'] }}" {% if filters['canteen_id'] == c['id']|string %}selected{% endif %}>
+              {{ c["nama_kantin"] }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Jam ambil -->
+      <div class="lg:col-span-2 flex flex-col gap-1.5">
+        <label for="f-jam-dari" class="text-label-sm text-navy">Jam Dari</label>
+        <input id="f-jam-dari" name="jam_dari" type="time" value="{{ filters['jam_dari'] }}"
+               class="w-full rounded-xl border-line bg-canvas px-3 py-2.5 font-mono text-sm text-navy focus:border-navy focus:ring-navy">
+      </div>
+      <div class="lg:col-span-2 flex flex-col gap-1.5">
+        <label for="f-jam-sampai" class="text-label-sm text-navy">Jam Sampai</label>
+        <input id="f-jam-sampai" name="jam_sampai" type="time" value="{{ filters['jam_sampai'] }}"
+               class="w-full rounded-xl border-line bg-canvas px-3 py-2.5 font-mono text-sm text-navy focus:border-navy focus:ring-navy">
+      </div>
+
+      <!-- Fee Min -->
+      <div class="lg:col-span-3 flex flex-col gap-1.5">
+        <label for="f-fee-min" class="text-label-sm text-navy">Fee Minimal (Rp)</label>
+        <input id="f-fee-min" name="fee_min" type="number" min="0" step="500" value="{{ filters['fee_min'] }}"
+               placeholder="Contoh: 5000"
+               class="w-full rounded-xl border-line bg-canvas px-3.5 py-2.5 font-mono text-sm text-navy placeholder:text-ink-subtle focus:border-navy focus:ring-navy">
+      </div>
+
+      <!-- Fee Max -->
+      <div class="lg:col-span-3 flex flex-col gap-1.5">
+        <label for="f-fee-max" class="text-label-sm text-navy">Fee Maksimal (Rp)</label>
+        <input id="f-fee-max" name="fee_max" type="number" min="0" step="500" value="{{ filters['fee_max'] }}"
+               placeholder="Contoh: 15000"
+               class="w-full rounded-xl border-line bg-canvas px-3.5 py-2.5 font-mono text-sm text-navy placeholder:text-ink-subtle focus:border-navy focus:ring-navy">
+      </div>
+
+      <!-- Urutkan -->
+      <div class="lg:col-span-3 flex flex-col gap-1.5">
+        <label for="f-urut" class="text-label-sm text-navy">Urutkan</label>
+        <select id="f-urut" name="urut"
+                class="w-full rounded-xl border-line bg-canvas px-3.5 py-2.5 text-body-md text-navy focus:border-navy focus:ring-navy">
+          <option value="terbaru" {% if filters['urut'] == 'terbaru' %}selected{% endif %}>Paling Baru</option>
+          <option value="fee_tertinggi" {% if filters['urut'] == 'fee_tertinggi' %}selected{% endif %}>Fee Tertinggi</option>
+          <option value="jam_terdekat" {% if filters['urut'] == 'jam_terdekat' %}selected{% endif %}>Jam Ambil Terdekat</option>
+        </select>
+      </div>
+
+      <!-- Tombol Filter & Reset -->
+      <div class="lg:col-span-3 flex items-center gap-2">
+        <button type="submit"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-label-md transition-colors">
+          <span class="material-symbols-outlined text-lg text-makara">tune</span>
+          <span>Filter</span>
+        </button>
+        {% if has_active_filter %}
+          <a href="{{ url_for('broadcast.feed') }}"
+             class="px-3.5 py-2.5 rounded-xl border border-line bg-surface hover:bg-canvas text-label-md text-ink-muted transition-colors whitespace-nowrap">
+            Reset
+          </a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+
+  <!-- Ringkasan Hasil -->
+  <div class="flex flex-wrap items-center justify-between gap-2 text-label-md text-ink-muted">
+    <span>
+      Menampilkan <strong class="text-navy font-mono">{{ orders | length }}</strong> pesanan terbuka
+      {% if has_active_filter %}(hasil filter){% endif %}
+    </span>
+    <span class="text-label-sm text-ink-subtle inline-flex items-center gap-1.5">
+      <span class="material-symbols-outlined text-base text-navy">info</span>
+      <span>1 agen bebas mengambil lebih dari 1 pesanan sekaligus.</span>
+    </span>
+  </div>
+
+  <!-- Grid Kartu Pesanan -->
+  {% if orders %}
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+      {% for item in orders %}
+        {% set o = item["row"] %}
+        <article class="bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col justify-between gap-5 hover:border-navy/40 transition-colors">
+          <div class="flex flex-col gap-3.5">
+            <!-- Baris status & jam -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-full border text-label-sm {{ item['status_class'] }}">
+                  {{ item["status_label"] }}
+                </span>
+                {% if item["is_mine"] %}
+                  <span class="px-2.5 py-1 rounded-full bg-navy text-makara text-label-sm">
+                    Pesanan saya
+                  </span>
+                {% endif %}
+                {% if o["pending_offer_count"] > 0 %}
+                  <span class="px-2.5 py-1 rounded-full bg-canvas border border-line text-ink-muted font-mono text-label-sm">
+                    {{ o["pending_offer_count"] }} tawaran
+                  </span>
+                {% endif %}
+              </div>
+              <span class="inline-flex items-center gap-1 font-mono text-label-sm text-navy shrink-0">
+                <span class="material-symbols-outlined text-base text-ink-subtle">schedule</span>
+                {{ o["pickup_time"] }} WIB
+              </span>
+            </div>
+
+            <!-- Kantin & Rute -->
+            <div class="flex items-start gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-navy text-makara flex items-center justify-center shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-lg">storefront</span>
+              </div>
+              <div class="min-w-0">
+                <p class="font-headline text-title-sm text-navy truncate">{{ o["nama_kantin"] }}</p>
+                <p class="text-label-sm text-ink-muted truncate">
+                  Antar ke <strong class="text-navy">{{ o["pickup_location"] }}</strong>
+                  {% if o["pickup_detail"] %} &bull; {{ o["pickup_detail"] }}{% endif %}
+                </p>
+              </div>
+            </div>
+
+            <!-- Item pesanan -->
+            <div class="rounded-xl bg-canvas border border-line p-3.5">
+              <p class="text-body-md text-navy font-medium leading-snug">{{ o["items_desc"] }}</p>
+              {% if o["notes"] %}
+                <p class="text-label-sm text-ink-subtle mt-1 italic">"{{ o["notes"] }}"</p>
+              {% endif %}
+            </div>
+
+            <!-- Estimasi harga & usulan fee -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-xl border border-line px-3.5 py-2.5">
+                <p class="text-label-sm text-ink-subtle">Estimasi Belanja</p>
+                <p class="font-mono text-title-sm text-navy font-bold tabular-nums">{{ o["estimated_price"] | rupiah }}</p>
+              </div>
+              <div class="rounded-xl bg-makara-soft/70 border border-makara/60 px-3.5 py-2.5">
+                <p class="text-label-sm text-navy/80">Usulan Fee</p>
+                <p class="font-mono text-title-sm text-navy font-bold tabular-nums">{{ (o["proposed_fee"] or 0) | rupiah }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer kartu: Penitip + Badge + Tombol Lihat -->
+          <div class="pt-4 border-t border-line flex items-center justify-between gap-3">
+            <div class="min-w-0 flex flex-col gap-1">
+              <a href="{{ url_for('profile.view_profile', user_id=o['requester_id']) }}"
+                 class="text-label-md text-navy hover:underline decoration-makara decoration-2 underline-offset-2 truncate">
+                {{ o["requester_nama"] }}
+              </a>
+              <span class="inline-flex items-center self-start px-2 py-0.5 rounded-full border text-[11px] font-semibold {{ item['requester_badge_class'] }}">
+                {{ item["requester_badge"] }}
+              </span>
+            </div>
+            <a href="{{ url_for('broadcast.detail', order_id=o['id']) }}"
+               class="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-navy hover:bg-navy-light text-white text-label-sm transition-colors whitespace-nowrap shrink-0">
+              <span>{% if item["is_mine"] %}Kelola{% else %}Lihat{% endif %}</span>
+              <span class="material-symbols-outlined text-base text-makara">arrow_forward</span>
+            </a>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+  {% else %}
+    <section class="bg-surface border border-dashed border-line rounded-2xl p-12 text-center flex flex-col items-center gap-3">
+      <div class="w-12 h-12 rounded-xl bg-canvas border border-line text-ink-subtle flex items-center justify-center">
+        <span class="material-symbols-outlined text-2xl">search_off</span>
+      </div>
+      <h2 class="font-headline text-headline-md text-navy">Belum ada pesanan yang cocok</h2>
+      <p class="text-body-md text-ink-muted max-w-md">
+        {% if has_active_filter %}
+          Coba ubah atau reset filter pencarianmu untuk melihat pesanan lain yang sedang terbuka.
+        {% else %}
+          Belum ada pesanan siaran aktif saat ini. Jadilah yang pertama membuat pesanan titip!
+        {% endif %}
+      </p>
+      <div class="mt-2 flex flex-wrap items-center justify-center gap-3">
+        {% if has_active_filter %}
+          <a href="{{ url_for('broadcast.feed') }}"
+             class="px-5 py-2.5 rounded-xl border border-line bg-surface hover:bg-canvas text-label-md text-navy transition-colors">
+            Reset Filter
+          </a>
+        {% endif %}
+        <a href="{{ url_for('broadcast.new_order') }}"
+           class="px-5 py-2.5 rounded-xl bg-makara hover:bg-makara-hover text-navy text-label-md font-bold transition-colors">
+          Buat Pesanan Titip
+        </a>
+      </div>
+    </section>
+  {% endif %}
+
+</div>
 {% endblock %}
