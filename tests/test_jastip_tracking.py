@@ -137,3 +137,12 @@ def test_dua_persetujuan_satu_kuota(users):
         assert list(executor.map(approve, ids)) == [302, 302]
     assert row("SELECT COUNT(*) FROM orders WHERE jastip_slot_id=? AND status='disetujui'", sid)[0] == 1
     assert tuple(row("SELECT used_quota, status FROM open_jastips WHERE id=?", sid)) == (1, "full")
+
+
+def test_foto_tepat_dua_mib(users):
+    from services.upload import MAX_FILE_BYTES
+
+    runner, _, _ = users  # Andi adalah agen pada pesanan demo 5.
+    photo = b"\xff\xd8\xff" + bytes(MAX_FILE_BYTES - 3)
+    runner.post("/orders/5/ready", data={"actual_price": 24000, "receipt": (BytesIO(photo), "a.jpg")})
+    assert row("SELECT status FROM orders WHERE id=5")[0] == "siap_diantar"
