@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% import "jastip/_ui.html" as ui with context %}
+{% block title %}Open Jastip · TitipUI{% endblock %}
+{% block content %}
+<header class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <h1 class="text-3xl font-bold">Open Jastip</h1>
+  <a class="{{ ui.button }}" href="{{ url_for('jastip.new_slot') }}">Buka jadwal</a>
+</header>
+<form class="{{ ui.panel }} grid gap-4 items-end sm:grid-cols-2 lg:grid-cols-4" method="get">
+  {{ ui.canteen_select(canteens, request.args.get('canteen_id',''), true) }}
+  <label>Jam aktif<input class="{{ ui.input }}" type="time" name="jam" value="{{ request.args.get('jam','') }}"></label>
+  <label class="pb-2"><input type="checkbox" name="hanya_tersedia" {% if request.args.get('hanya_tersedia') %}checked{% endif %}> Hanya yang tersedia</label>
+  <button class="{{ ui.secondary }}">Terapkan filter</button>
+</form>
+<div class="grid gap-4 mt-5 md:grid-cols-2">
+  {% for slot in slots %}
+    <article class="{{ ui.panel }} space-y-3">
+      <div class="flex justify-between items-start gap-3">
+        <div><h2 class="text-xl font-bold">{{ slot.nama_kantin }}</h2>
+          <a class="underline" href="{{ url_for('profile.view_profile', user_id=slot.runner_id) }}">{{ slot.nama }}</a> · {{ slot.fakultas }}</div>
+        <span class="text-sm">{{ badges[slot.runner_id] }}</span>
+      </div>
+      <p><strong>{{ slot.available_start }}–{{ slot.available_end }}</strong> · Antar ke {{ slot.delivery_area }}</p>
+      <p>{{ slot.default_fee|rupiah }} · {{ 'Bisa nego' if slot.is_negotiable else 'Tarif tetap' }}</p>
+      <p class="text-sm font-medium text-slate-600">{% if slot.max_quota is none %}Tanpa batas{% else %}Sisa kuota: {{ slot.max_quota - slot.used_quota }}/{{ slot.max_quota }}{% endif %}</p>
+      {% if slot.status == 'full' %}<span class="inline-block rounded bg-slate-100 px-3 py-1">Penuh</span>{% endif %}
+      {% if user and user.id == slot.runner_id %}
+        <form method="post" action="{{ url_for('jastip.close_slot', slot_id=slot.id) }}"><button class="{{ ui.secondary }}">Tutup jadwal</button></form>
+      {% elif slot.status == 'open' %}
+        <a class="{{ ui.button }}" href="{{ url_for('jastip.order_to_agent', slot_id=slot.id) }}">Titip sekarang</a>
+      {% endif %}
+    </article>
+  {% else %}<p>Belum ada jadwal yang sesuai dengan filter.</p>{% endfor %}
+</div>
+{% endblock %}

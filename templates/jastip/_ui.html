@@ -1,0 +1,27 @@
+{% set button = 'inline-flex items-center justify-center rounded-lg bg-navy px-4 py-2.5 font-semibold text-white hover:bg-slate-700' %}
+{% set secondary = 'inline-flex items-center justify-center rounded-lg border border-line bg-white px-4 py-2.5 font-semibold text-navy hover:bg-slate-50' %}
+{% set input = 'mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2' %}
+{% set panel = 'rounded-2xl border border-line bg-white p-5 sm:p-6' %}
+{% macro field(name, label, type='text', required=true, value='', min_value=none) %}
+  <label class="block font-medium">{{ label }}
+    <input class="{{ input }}" type="{{ type }}" name="{{ name }}" value="{{ request.form.get(name, value) }}"
+      {% if required %}required{% endif %} {% if min_value is not none %}min="{{ min_value }}"{% endif %}>
+  </label>
+{% endmacro %}
+{% macro canteen_select(canteens, selected='', optional=false) %}
+  <label class="block font-medium">Kantin
+    <select name="canteen_id" class="{{ input }}" {% if not optional %}required{% endif %}>
+      <option value="">{{ 'Semua kantin' if optional else 'Pilih kantin' }}</option>
+      {% for c in canteens %}
+        <option value="{{ c.id }}" {% if c.id|string == selected %}selected{% endif %}>{{ c.nama_kantin }}</option>
+      {% endfor %}
+    </select>
+  </label>
+{% endmacro %}
+{% macro status_badge(status) %}
+  {% set colors = {'terbuka':'bg-blue-100 text-blue-900', 'negosiasi':'bg-yellow-100 text-yellow-900',
+    'disetujui':'bg-indigo-100 text-indigo-900', 'sedang_dibeli':'bg-orange-100 text-orange-900',
+    'siap_diantar':'bg-purple-100 text-purple-900', 'selesai':'bg-green-100 text-green-900',
+    'dibatalkan':'bg-slate-200 text-slate-700'} %}
+  <span class="inline-flex rounded-full px-3 py-1 text-sm font-semibold {{ colors.get(status, '') }}">{{ status|replace('_',' ')|capitalize }}</span>
+{% endmacro %}
