@@ -117,3 +117,23 @@ def test_tolak_dan_tutup(users):
     assert row("SELECT status FROM orders WHERE id=?", pending)[0] == "negosiasi"
     buyer.post("/orders/4/cancel")
     assert tuple(row("SELECT status,used_quota FROM open_jastips WHERE id=1")) == ("closed", 0)
+
+
+def test_dua_persetujuan_satu_kuota(users):
+    buyer, runner, other = users
+    slot(runner)
+    sid = row("SELECT MAX(id) FROM open_jastips")[0]
+    ids = [int(order(client, sid).location.rsplit("/", 1)[1]) for client in (buyer, other)]
+    barrier = Barrier(2)
+
+    def approve(oid):
+        client = app.test_client()
+        with client.session_transaction() as sess:
+            sess["user_id"] = 2
+        barrier.wait(timeout=5)
+        return client.post(f"/jastip/orders/{oid}/approve").status_code
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        assert list(executor.map(approve, ids)) == [302, 302]
+    assert row("SELECT COUNT(*) FROM orders WHERE jastip_slot_id=? AND status='disetujui'", sid)[0] == 1
+    assert tuple(row("SELECT used_quota, status FROM open_jastips WHERE id=?", sid)) == (1, "full")
