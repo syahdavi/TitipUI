@@ -102,3 +102,18 @@ def test_titip_sampai_rating(users):
     assert f"/review/{oid}" in buyer.get(path).text
     assert "PIN serah-terima" not in buyer.get(path).text
     assert runner.get(f"/review/{oid}").status_code == 200
+
+
+def test_tolak_dan_tutup(users):
+    buyer, runner, other = users
+    oid = int(order(buyer, 1).location.rsplit("/", 1)[1])
+    runner.post(f"/jastip/orders/{oid}/reject")
+    assert row("SELECT status FROM orders WHERE id=?", oid)[0] == "dibatalkan"
+    assert row("SELECT cancel_count FROM users WHERE id=2")[0] == 0
+    assert row("SELECT used_quota FROM open_jastips WHERE id=1")[0] == 1
+    pending = int(order(other, 1).location.rsplit("/", 1)[1])
+    runner.post("/jastip/1/close")
+    runner.post(f"/jastip/orders/{pending}/approve")
+    assert row("SELECT status FROM orders WHERE id=?", pending)[0] == "negosiasi"
+    buyer.post("/orders/4/cancel")
+    assert tuple(row("SELECT status,used_quota FROM open_jastips WHERE id=1")) == ("closed", 0)
