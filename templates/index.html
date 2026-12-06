@@ -2,96 +2,230 @@
 
 {% block title %}TitipUI — Platform Jastip Antar-Kantin UI{% endblock %}
 
+{% block main_class %}{% endblock %}
+
 {% block content %}
 {% if not db_ready %}
-  <div class="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-    <strong>Database belum diinisialisasi.</strong>
-    Jalankan <code class="px-1.5 py-0.5 rounded bg-amber-100 font-mono">python seed.py</code> di terminal lalu muat ulang halaman ini.
+  <div class="bg-amber-50 border-b border-amber-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-3 text-body-md text-amber-900 flex items-center gap-2.5">
+      <span class="material-symbols-outlined text-xl text-amber-700 shrink-0">warning</span>
+      <span>
+        <strong>Database belum diinisialisasi.</strong>
+        Jalankan <code class="px-1.5 py-0.5 rounded bg-amber-100 font-mono text-sm">python seed.py</code> di terminal lalu muat ulang halaman ini.
+      </span>
+    </div>
   </div>
 {% endif %}
 
-<!-- Hero Section -->
-<section class="rounded-2xl bg-slate-900 text-white px-6 py-12 sm:px-12 shadow-sm">
-  <div class="max-w-2xl">
-    <span class="inline-block rounded-full bg-amber-400/20 text-amber-300 px-3 py-1 text-xs font-semibold tracking-wide uppercase mb-4">
-      Universitas Indonesia &middot; Antar-Kantin
-    </span>
-    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-      Titip makan dari kantin mana saja di UI, <span class="text-amber-400">tanpa telat masuk kelas.</span>
-    </h1>
-    <p class="mt-4 text-slate-300 text-base leading-relaxed">
-      Platform jasa titip makanan &amp; minuman antar-mahasiswa UI. Satu akun bisa menjadi
-      <strong class="text-white">Penitip</strong> sekaligus <strong class="text-white">Agen Jastip</strong>
-      dengan sistem pembayaran COD aman dan transparan.
-    </p>
-    <div class="mt-7 flex flex-wrap gap-3">
+<!-- Hero Section (Dominan Dark Navy & Aksen Kuning Makara) -->
+<section class="bg-navy text-white pt-12 lg:pt-16 pb-20 lg:pb-24 border-b border-navy-border">
+  <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+    <div class="lg:col-span-7 flex flex-col gap-6">
+      <div class="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-navy-light border border-navy-border">
+        <span class="material-symbols-outlined text-makara text-base" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+        <span class="text-label-sm text-slate-200">Khusus Mahasiswa &amp; Sivitas Universitas Indonesia</span>
+      </div>
+
+      <h1 class="font-headline text-3xl sm:text-4xl lg:text-display-lg text-white text-balance">
+        Titip Makan Antar-Kantin UI Tanpa Takut Telat Kelas
+      </h1>
+
+      <p class="text-body-lg text-slate-300 max-w-2xl text-pretty">
+        <strong class="text-makara font-semibold">1 akun = Penitip &amp; Agen</strong> dengan pembayaran <strong class="text-white font-semibold">COD aman</strong>. Pesan menu kantin lintas fakultas dari teman sekampus yang searah dengan jadwal kuliahmu.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-4 pt-2">
+        <a href="{{ url_for('broadcast.feed') }}"
+           class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-makara hover:bg-makara-hover text-navy font-headline text-title-sm font-bold transition-colors whitespace-nowrap">
+          <span class="material-symbols-outlined text-xl">shopping_bag</span>
+          <span>Titip Sekarang</span>
+        </a>
+        <a href="{{ url_for('jastip.list_agents') }}"
+           class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl border border-slate-500 bg-navy-light hover:border-makara text-white font-headline text-title-sm font-semibold transition-colors whitespace-nowrap">
+          <span class="material-symbols-outlined text-xl text-makara">directions_walk</span>
+          <span>Lihat Agen Jastip</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Kartu Pratinjau Alur Kampus UI -->
+    <div class="lg:col-span-5">
+      <div class="bg-navy-light border border-navy-border rounded-2xl p-6 flex flex-col gap-5">
+        <div class="flex items-center justify-between gap-3 border-b border-navy-border pb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-makara/15 border border-makara/40 flex items-center justify-center text-makara shrink-0">
+              <span class="material-symbols-outlined text-xl">storefront</span>
+            </div>
+            <div>
+              <p class="text-label-md text-white">Kantin FIB UI → Gedung B Fasilkom</p>
+              <p class="text-label-sm text-slate-400">Estimasi tiba 11.45 WIB &bull; Sebelum kelas siang</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-md bg-makara text-navy font-mono text-label-sm shrink-0">COD AMAN</span>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-3 bg-navy rounded-xl px-4 py-3 border border-navy-border">
+            <div>
+              <p class="text-label-md text-white">Ayam Geprek + Es Teh Manis</p>
+              <p class="text-label-sm text-slate-400">Agen: Andi Pratama &bull; @ui.ac.id terverifikasi</p>
+            </div>
+            <span class="font-mono text-label-md text-makara tabular-nums shrink-0">Rp25.000</span>
+          </div>
+          <div class="flex items-center justify-between gap-3 bg-navy rounded-xl px-4 py-3 border border-navy-border">
+            <div>
+              <p class="text-label-md text-white">Nasi Goreng Kansas + Es Jeruk</p>
+              <p class="text-label-sm text-slate-400">Agen: Bunga Lestari &bull; Open Jastip sesi 11.30</p>
+            </div>
+            <span class="font-mono text-label-md text-makara tabular-nums shrink-0">Rp22.000</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 text-label-sm text-slate-300">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-makara text-base">receipt_long</span>
+            <span>Struk asli diunggah</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 font-mono text-makara">
+            <span class="material-symbols-outlined text-base">pin</span>
+            <span>PIN: 0427</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 Kartu Statistik (Data Live dari SQLite) -->
+<section id="statistik" class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 -mt-10 relative z-10">
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+    <div class="bg-surface border border-line rounded-2xl p-6 flex items-center justify-between gap-4 shadow-sm">
+      <div class="flex flex-col gap-1">
+        <span class="text-label-md text-ink-muted">Kantin UI Terdaftar</span>
+        <span class="font-headline text-stat-lg text-navy tabular-nums">{{ stats.canteens }}</span>
+        <span class="text-label-sm text-ink-subtle">Fasilkom, FIB, FISIP, FT, FMIPA &amp; lainnya</span>
+      </div>
+      <div class="w-14 h-14 rounded-2xl bg-navy text-makara flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-3xl">restaurant</span>
+      </div>
+    </div>
+
+    <div class="bg-surface border border-line rounded-2xl p-6 flex items-center justify-between gap-4 shadow-sm">
+      <div class="flex flex-col gap-1">
+        <span class="text-label-md text-ink-muted">Pesanan Aktif</span>
+        <span class="font-headline text-stat-lg text-navy tabular-nums">{{ stats.open_orders }}</span>
+        <span class="text-label-sm text-ink-subtle">Terbuka &amp; negosiasi siap diambil agen</span>
+      </div>
+      <div class="w-14 h-14 rounded-2xl bg-makara text-navy flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-3xl">local_shipping</span>
+      </div>
+    </div>
+
+    <div class="bg-surface border border-line rounded-2xl p-6 flex items-center justify-between gap-4 shadow-sm">
+      <div class="flex flex-col gap-1">
+        <span class="text-label-md text-ink-muted">Jadwal Open Jastip</span>
+        <span class="font-headline text-stat-lg text-navy tabular-nums">{{ stats.open_slots }}</span>
+        <span class="text-label-sm text-ink-subtle">Agen siap berangkat sebelum jam kuliah</span>
+      </div>
+      <div class="w-14 h-14 rounded-2xl bg-navy text-makara flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-3xl">schedule</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 Kartu Penjelasan Mode -->
+<section id="mode" class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-16">
+  <div class="mb-8">
+    <h2 class="font-headline text-headline-lg text-navy">Dua Mode dalam Satu Akun UI</h2>
+    <p class="text-body-md text-ink-muted mt-1">Setiap pengguna bebas berperan sebagai Penitip saat sibuk atau menjadi Agen saat sedang di kantin.</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+    <!-- Mode 1 -->
+    <div class="bg-surface border border-line rounded-2xl p-8 flex flex-col justify-between gap-6">
+      <div class="flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <span class="px-3.5 py-1.5 rounded-lg bg-navy text-makara font-mono text-label-sm">MODE 1</span>
+          <span class="material-symbols-outlined text-navy text-3xl">campaign</span>
+        </div>
+        <h3 class="font-headline text-headline-md text-navy">Mode 1 (Menu Siaran / Request Titip)</h3>
+        <p class="text-body-md text-ink-muted text-pretty">
+          Butuh makan siang cepat sebelum kelas dimulai? Buat permintaan titip beserta lokasi kantin UI, estimasi harga, dan usulan fee (dibantu rekomendasi fee wajar). Agen dapat mengambil langsung atau menawar fee.
+        </p>
+      </div>
       <a href="{{ url_for('broadcast.feed') }}"
-         class="inline-flex items-center justify-center rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-slate-900 hover:bg-amber-300 transition">
-        Titip Sekarang (Menu Siaran)
+         class="bg-canvas hover:bg-slate-100 border border-line rounded-xl p-4 flex items-center justify-between transition-colors">
+        <span class="text-label-md text-navy">Cocok saat jadwal kelas padat</span>
+        <span class="text-label-md text-navy font-bold inline-flex items-center gap-1 whitespace-nowrap">
+          <span>Buka Siaran</span>
+          <span class="material-symbols-outlined text-lg">arrow_forward</span>
+        </span>
       </a>
+    </div>
+
+    <!-- Mode 2 -->
+    <div class="bg-navy text-white border border-navy rounded-2xl p-8 flex flex-col justify-between gap-6">
+      <div class="flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <span class="px-3.5 py-1.5 rounded-lg bg-makara text-navy font-mono text-label-sm">MODE 2</span>
+          <span class="material-symbols-outlined text-makara text-3xl">event_available</span>
+        </div>
+        <h3 class="font-headline text-headline-md text-white">Mode 2 (Open Jastip / Jadwal Agen)</h3>
+        <p class="text-body-md text-slate-300 text-pretty">
+          Sedang berada di Kantin FT, FIB, atau Fasilkom? Buka jadwal jastip dengan rute dan kuota titipanmu sendiri (terbatas atau tanpa batas). Bantu teman sekampus sambil dapat uang jajan tambahan.
+        </p>
+      </div>
       <a href="{{ url_for('jastip.list_agents') }}"
-         class="inline-flex items-center justify-center rounded-xl border border-slate-600 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition">
-        Lihat Agen (Open Jastip)
+         class="bg-navy-light hover:bg-slate-800 border border-navy-border rounded-xl p-4 flex items-center justify-between transition-colors">
+        <span class="text-label-md text-slate-200">Cocok saat sedang di area kantin</span>
+        <span class="text-label-md text-makara font-bold inline-flex items-center gap-1 whitespace-nowrap">
+          <span>Lihat Jadwal</span>
+          <span class="material-symbols-outlined text-lg">arrow_forward</span>
+        </span>
       </a>
     </div>
   </div>
 </section>
 
-<!-- Ringkasan Statistik Live dari SQLite -->
-<section class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-  <div class="rounded-xl border border-slate-200 bg-white p-5">
-    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Kantin UI Terdaftar</p>
-    <p class="mt-1 text-3xl font-extrabold text-slate-900">{{ stats.canteens }}</p>
+<!-- 4 Kartu Kecil "4 Lapis Keamanan COD" -->
+<section id="keamanan" class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pb-20">
+  <div class="mb-8">
+    <h2 class="font-headline text-headline-lg text-navy">4 Lapis Keamanan COD</h2>
+    <p class="text-body-md text-ink-muted mt-1">Transaksi tunai antar-mahasiswa dirancang aman, transparan, dan terverifikasi kampus.</p>
   </div>
-  <div class="rounded-xl border border-slate-200 bg-white p-5">
-    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Pesanan Aktif (Terbuka/Nego)</p>
-    <p class="mt-1 text-3xl font-extrabold text-slate-900">{{ stats.open_orders }}</p>
-  </div>
-  <div class="rounded-xl border border-slate-200 bg-white p-5">
-    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Jadwal Open Jastip Aktif</p>
-    <p class="mt-1 text-3xl font-extrabold text-slate-900">{{ stats.open_slots }}</p>
-  </div>
-</section>
 
-<!-- Dua Mode Transaksi -->
-<section class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
-  <div class="rounded-xl border border-slate-200 bg-white p-6">
-    <span class="inline-block rounded-md bg-sky-100 text-sky-800 px-2.5 py-1 text-xs font-semibold">Mode 1</span>
-    <h2 class="mt-3 text-lg font-bold text-slate-900">Menu Siaran (Request Titip)</h2>
-    <p class="mt-2 text-sm text-slate-600 leading-relaxed">
-      Penitip menyiarkan pesanan beserta kantin tujuan, estimasi harga, dan usulan fee
-      (dibantu rekomendasi fee wajar antar-fakultas). Agen bisa langsung mengambil atau mengajukan tawar fee.
-    </p>
-  </div>
-  <div class="rounded-xl border border-slate-200 bg-white p-6">
-    <span class="inline-block rounded-md bg-emerald-100 text-emerald-800 px-2.5 py-1 text-xs font-semibold">Mode 2</span>
-    <h2 class="mt-3 text-lg font-bold text-slate-900">Open Jastip (Jadwal Agen)</h2>
-    <p class="mt-2 text-sm text-slate-600 leading-relaxed">
-      Mahasiswa yang sedang atau akan menuju kantin membuka jadwal lengkap dengan jam tersedia,
-      area antar, dan kuota opsional (terbatas atau tanpa batas) agar bisa dipilih langsung oleh penitip.
-    </p>
-  </div>
-</section>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+    <div class="bg-surface border border-line rounded-2xl p-6 flex flex-col gap-3">
+      <div class="w-11 h-11 rounded-xl bg-navy text-makara flex items-center justify-center">
+        <span class="material-symbols-outlined text-2xl">badge</span>
+      </div>
+      <h3 class="font-headline text-title-sm text-navy">Validasi @ui.ac.id &amp; NPM</h3>
+      <p class="text-body-md text-ink-muted text-pretty">Hanya sivitas dengan email resmi @ui.ac.id dan NPM 10 digit yang dapat bertransaksi.</p>
+    </div>
 
-<!-- 4 Lapis Keamanan COD -->
-<section class="mt-10 rounded-xl border border-slate-200 bg-white p-6">
-  <h2 class="text-lg font-bold text-slate-900">4 Lapis Keamanan Transaksi COD</h2>
-  <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-    <div class="rounded-lg bg-slate-50 p-4 border border-slate-100">
-      <p class="font-bold text-slate-900">1. Identitas UI</p>
-      <p class="mt-1 text-slate-600">Validasi format email <code class="font-mono text-xs">@ui.ac.id</code> &amp; NPM 10 digit.</p>
+    <div class="bg-surface border border-line rounded-2xl p-6 flex flex-col gap-3">
+      <div class="w-11 h-11 rounded-xl bg-navy text-makara flex items-center justify-center">
+        <span class="material-symbols-outlined text-2xl">payments</span>
+      </div>
+      <h3 class="font-headline text-title-sm text-navy">Batas COD Akun Baru (maks. Rp50.000)</h3>
+      <p class="text-body-md text-ink-muted text-pretty">Pengguna baru dibatasi maksimal Rp50.000 per pesanan untuk mencegah risiko fiktif.</p>
     </div>
-    <div class="rounded-lg bg-slate-50 p-4 border border-slate-100">
-      <p class="font-bold text-slate-900">2. Batas COD</p>
-      <p class="mt-1 text-slate-600">Akun baru maksimal Rp50.000, naik otomatis setelah reputasi baik.</p>
+
+    <div class="bg-surface border border-line rounded-2xl p-6 flex flex-col gap-3">
+      <div class="w-11 h-11 rounded-xl bg-navy text-makara flex items-center justify-center">
+        <span class="material-symbols-outlined text-2xl">receipt_long</span>
+      </div>
+      <h3 class="font-headline text-title-sm text-navy">Upload Bukti Struk Asli</h3>
+      <p class="text-body-md text-ink-muted text-pretty">Agen wajib mengunggah foto struk kantin asli agar total bayar COD selalu transparan.</p>
     </div>
-    <div class="rounded-lg bg-slate-50 p-4 border border-slate-100">
-      <p class="font-bold text-slate-900">3. Bukti Struk</p>
-      <p class="mt-1 text-slate-600">Agen mengunggah foto struk belanja asli agar harga transparan.</p>
-    </div>
-    <div class="rounded-lg bg-slate-50 p-4 border border-slate-100">
-      <p class="font-bold text-slate-900">4. PIN 4-Digit</p>
-      <p class="mt-1 text-slate-600">PIN serah-terima unik di layar penitip untuk mengesahkan status selesai.</p>
+
+    <div class="bg-surface border border-line rounded-2xl p-6 flex flex-col gap-3">
+      <div class="w-11 h-11 rounded-xl bg-navy text-makara flex items-center justify-center">
+        <span class="material-symbols-outlined text-2xl">pin</span>
+      </div>
+      <h3 class="font-headline text-title-sm text-navy">PIN Serah-Terima 4-Digit</h3>
+      <p class="text-body-md text-ink-muted text-pretty">Pesanan hanya dinyatakan selesai setelah Penitip dan Agen mencocokkan PIN 4-digit.</p>
     </div>
   </div>
 </section>
