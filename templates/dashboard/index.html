@@ -1,0 +1,394 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Analitik — TitipUI{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-8">
+
+  <!-- Header Halaman -->
+  <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+    <div>
+      <h1 class="font-headline text-headline-lg text-navy">Dashboard Analitik TitipUI</h1>
+      <p class="text-body-md text-ink-muted mt-1">
+        Ringkasan aktivitas pribadi Anda dan tren pemesanan kantin di lingkungan Universitas Indonesia.
+      </p>
+    </div>
+    <div class="flex items-center gap-2.5 self-start sm:self-auto">
+      <span class="px-3.5 py-2 rounded-lg bg-surface border border-line font-mono text-label-sm text-navy whitespace-nowrap">
+        Semester Gasal 2026
+      </span>
+      <button type="button" id="btn-refresh" onclick="loadDashboard()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-navy hover:bg-navy-light text-white text-label-sm transition-colors whitespace-nowrap">
+        <span class="material-symbols-outlined text-base text-makara">refresh</span>
+        <span>Perbarui</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Pesan Error Fetch (tersembunyi kecuali gagal memuat) -->
+  <div id="dashboard-error" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-body-md text-rose-900 flex items-center gap-2.5" role="alert">
+    <span class="material-symbols-outlined text-xl text-rose-600 shrink-0">error</span>
+    <span id="dashboard-error-text">Gagal memuat data grafik.</span>
+  </div>
+
+  <!-- 3 Kartu Ringkasan Pribadi -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+    <div class="bg-surface border border-line rounded-2xl p-6 flex items-center justify-between gap-4 shadow-sm">
+      <div class="flex flex-col gap-1">
+        <span class="text-label-md text-ink-muted">Selesai sebagai Penitip</span>
+        <span id="kpi-penitip" class="font-headline text-stat-lg text-navy tabular-nums">{{ ringkasan["selesai_penitip"] }}</span>
+        <span class="text-label-sm text-ink-subtle">Pesanan diterima tepat waktu</span>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-navy text-makara flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-2xl">shopping_bag</span>
+      </div>
+    </div>
+
+    <div class="bg-surface border border-line rounded-2xl p-6 flex items-center justify-between gap-4 shadow-sm">
+      <div class="flex flex-col gap-1">
+        <span class="text-label-md text-ink-muted">Selesai sebagai Agen</span>
+        <span id="kpi-agen" class="font-headline text-stat-lg text-navy tabular-nums">{{ ringkasan["selesai_agen"] }}</span>
+        <span class="text-label-sm text-ink-subtle">Titipan antar-kantin terselesaikan</span>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-makara text-navy flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-2xl">directions_walk</span>
+      </div>
+    </div>
+
+    <div class="bg-navy text-white border border-navy rounded-2xl p-6 flex items-center justify-between gap-4 shadow-sm">
+      <div class="flex flex-col gap-1">
+        <span class="text-label-md text-slate-300">Total Fee Diperoleh</span>
+        <span id="kpi-fee" class="font-headline text-stat-lg text-makara tabular-nums">{{ ringkasan["total_fee"] | rupiah }}</span>
+        <span class="text-label-sm text-slate-400">Akumulasi jasa antar sebagai agen</span>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-navy-light border border-navy-border text-makara flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-2xl">payments</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Baris Grafik Atas: Bar Chart + Doughnut Chart -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+    <!-- 1. Bar Chart: Kantin UI Paling Ramai -->
+    <div class="lg:col-span-7 bg-surface border border-line rounded-2xl p-6 sm:p-7 flex flex-col gap-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-headline text-headline-md text-navy">Kantin UI Paling Ramai</h2>
+          <p class="text-label-sm text-ink-muted">Total pesanan titip berdasarkan lokasi kantin</p>
+        </div>
+        <span id="canteen-badge" class="font-mono text-label-sm text-navy bg-makara-soft border border-makara/50 px-2.5 py-1 rounded-md">
+          Semua Kantin
+        </span>
+      </div>
+      <div class="relative h-64 sm:h-72 w-full">
+        <canvas id="chart-kantin" aria-label="Grafik Batang Kantin UI Paling Ramai"></canvas>
+      </div>
+    </div>
+
+    <!-- 2. Doughnut Chart: Distribusi Status Pesanan -->
+    <div class="lg:col-span-5 bg-surface border border-line rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-sm">
+      <div>
+        <h2 class="font-headline text-headline-md text-navy">Distribusi Status Pesanan</h2>
+        <p class="text-label-sm text-ink-muted">Proporsi status seluruh pesanan aktif &amp; selesai</p>
+      </div>
+
+      <div id="status-chart-wrapper" class="flex flex-col sm:flex-row items-center justify-between gap-6 my-auto">
+        <div class="relative w-44 h-44 shrink-0">
+          <canvas id="chart-status" aria-label="Grafik Donat Distribusi Status Pesanan"></canvas>
+          <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span id="status-total" class="font-headline text-headline-lg text-navy tabular-nums">0</span>
+            <span class="text-label-sm text-ink-muted">Pesanan</span>
+          </div>
+        </div>
+        <div id="status-legend" class="w-full flex-1 flex flex-col gap-2.5"></div>
+      </div>
+
+      <p id="status-empty" class="hidden text-center text-body-md text-ink-subtle py-12">
+        Belum ada data pesanan di database.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- 3. Line Chart Lebar Penuh: Pesanan per Jam -->
+  <section class="bg-surface border border-line rounded-2xl p-6 sm:p-7 flex flex-col gap-5 shadow-sm">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h2 class="font-headline text-headline-md text-navy">Pesanan per Jam Pengambilan</h2>
+        <p id="peak-subtitle" class="text-label-sm text-ink-muted">Memuat pola jam ramai pesanan...</p>
+      </div>
+      <div class="flex items-center gap-4 text-label-sm">
+        <span class="inline-flex items-center gap-1.5 text-navy">
+          <span class="w-3.5 h-1 bg-navy inline-block rounded"></span>
+          <span>Jumlah Pesanan</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5 text-navy">
+          <span class="w-2.5 h-2.5 rounded-full bg-makara border-2 border-navy inline-block"></span>
+          <span>Jam Sibuk</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="relative h-64 sm:h-72 w-full">
+      <canvas id="chart-jam" aria-label="Grafik Garis Pesanan per Jam Pengambilan"></canvas>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const DATA_URL = "{{ url_for('dashboard.data') }}";
+  const BAR_PALETTE = ['#0F172A', '#FACC15', '#1E293B', '#334155', '#475569', '#64748B', '#94A3B8', '#CBD5E1', '#E2E8F0'];
+
+  let kantinChart = null;
+  let statusChart = null;
+  let jamChart = null;
+
+  function formatRupiah(angka) {
+    return 'Rp' + Number(angka || 0).toLocaleString('id-ID');
+  }
+
+  function showError(msg) {
+    const box = document.getElementById('dashboard-error');
+    document.getElementById('dashboard-error-text').textContent = msg;
+    box.classList.remove('hidden');
+  }
+
+  function hideError() {
+    document.getElementById('dashboard-error').classList.add('hidden');
+  }
+
+  function renderKantinChart(perKantin) {
+    const ctx = document.getElementById('chart-kantin').getContext('2d');
+    if (kantinChart) kantinChart.destroy();
+
+    document.getElementById('canteen-badge').textContent = `${perKantin.labels.length} Kantin UI`;
+    const maxVal = Math.max(...perKantin.values, 0);
+
+    kantinChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: perKantin.labels,
+        datasets: [{
+          label: 'Jumlah Pesanan',
+          data: perKantin.values,
+          backgroundColor: perKantin.values.map((_, idx) => BAR_PALETTE[idx % BAR_PALETTE.length]),
+          borderRadius: 8,
+          borderSkipped: false,
+          maxBarThickness: 48,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0F172A',
+            titleFont: { family: '"Plus Jakarta Sans", sans-serif', weight: '700' },
+            bodyFont: { family: '"JetBrains Mono", monospace' },
+            callbacks: {
+              title: (items) => {
+                const i = items[0].dataIndex;
+                return perKantin.full_names[i] || perKantin.labels[i];
+              },
+              label: (item) => ` ${item.raw} pesanan`,
+            },
+          },
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: '#475569', font: { family: '"Plus Jakarta Sans", sans-serif', weight: '600', size: 11 } },
+          },
+          y: {
+            beginAtZero: true,
+            suggestedMax: Math.max(maxVal + 1, 3),
+            grid: { color: '#E2E8F0' },
+            border: { display: false, dash: [4, 4] },
+            ticks: {
+              stepSize: 1,
+              precision: 0,
+              color: '#64748B',
+              font: { family: '"JetBrains Mono", monospace', size: 11 },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  function renderStatusChart(perStatus) {
+    const wrapper = document.getElementById('status-chart-wrapper');
+    const emptyMsg = document.getElementById('status-empty');
+    const legendEl = document.getElementById('status-legend');
+    document.getElementById('status-total').textContent = perStatus.total;
+
+    if (statusChart) statusChart.destroy();
+
+    if (perStatus.total === 0) {
+      wrapper.classList.add('hidden');
+      emptyMsg.classList.remove('hidden');
+      return;
+    }
+
+    wrapper.classList.remove('hidden');
+    emptyMsg.classList.add('hidden');
+
+    const ctx = document.getElementById('chart-status').getContext('2d');
+    statusChart = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: perStatus.labels,
+        datasets: [{
+          data: perStatus.values,
+          backgroundColor: perStatus.colors,
+          borderColor: '#FFFFFF',
+          borderWidth: 2,
+          hoverOffset: 4,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '70%',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0F172A',
+            callbacks: {
+              label: (item) => {
+                const pct = Math.round((item.raw / perStatus.total) * 100);
+                return ` ${item.label}: ${item.raw} (${pct}%)`;
+              },
+            },
+          },
+        },
+      },
+    });
+
+    legendEl.innerHTML = '';
+    perStatus.labels.forEach((label, idx) => {
+      const val = perStatus.values[idx];
+      const pct = Math.round((val / perStatus.total) * 100);
+      const color = perStatus.colors[idx];
+
+      const row = document.createElement('div');
+      row.className = 'flex items-center justify-between gap-2 text-label-sm';
+      row.innerHTML = `
+        <span class="inline-flex items-center gap-2 text-navy min-w-0">
+          <span class="w-3 h-3 rounded-sm shrink-0" style="background-color: ${color};"></span>
+          <span class="truncate">${label}</span>
+        </span>
+        <span class="font-mono text-navy tabular-nums shrink-0">${val} <span class="text-ink-subtle">(${pct}%)</span></span>
+      `;
+      legendEl.appendChild(row);
+    });
+  }
+
+  function renderJamChart(perJam) {
+    const subtitle = document.getElementById('peak-subtitle');
+    if (perJam.peak_count > 0) {
+      subtitle.textContent = `Jam tersibuk saat ini: ${perJam.peak_hours.join(', ')} WIB (${perJam.peak_count} pesanan)`;
+    } else {
+      subtitle.textContent = 'Belum ada pesanan untuk dianalisis per jam.';
+    }
+
+    const ctx = document.getElementById('chart-jam').getContext('2d');
+    if (jamChart) jamChart.destroy();
+
+    const isPeak = (val) => perJam.peak_count > 0 && val === perJam.peak_count;
+
+    jamChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: perJam.labels,
+        datasets: [{
+          label: 'Jumlah Pesanan',
+          data: perJam.values,
+          borderColor: '#0F172A',
+          borderWidth: 3,
+          backgroundColor: 'rgba(254, 249, 195, 0.7)',
+          fill: true,
+          tension: 0.28,
+          pointBackgroundColor: perJam.values.map((v) => (isPeak(v) ? '#FACC15' : '#0F172A')),
+          pointBorderColor: perJam.values.map((v) => (isPeak(v) ? '#0F172A' : '#FFFFFF')),
+          pointBorderWidth: perJam.values.map((v) => (isPeak(v) ? 2.5 : 2)),
+          pointRadius: perJam.values.map((v) => (isPeak(v) ? 7 : 4.5)),
+          pointHoverRadius: 8,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0F172A',
+            bodyFont: { family: '"JetBrains Mono", monospace' },
+            callbacks: {
+              label: (item) => ` ${item.raw} pesanan`,
+            },
+          },
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: {
+              color: '#475569',
+              font: { family: '"JetBrains Mono", monospace', size: 11 },
+            },
+          },
+          y: {
+            beginAtZero: true,
+            suggestedMax: Math.max(perJam.peak_count + 1, 3),
+            grid: { color: '#E2E8F0' },
+            border: { display: false },
+            ticks: {
+              stepSize: 1,
+              precision: 0,
+              color: '#64748B',
+              font: { family: '"JetBrains Mono", monospace', size: 11 },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  async function loadDashboard() {
+    hideError();
+    if (typeof Chart === 'undefined') {
+      showError('Library Chart.js gagal dimuat. Pastikan laptop terhubung ke internet.');
+      return;
+    }
+
+    const btn = document.getElementById('btn-refresh');
+    btn.disabled = true;
+    try {
+      const response = await fetch(DATA_URL, { headers: { Accept: 'application/json' } });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const payload = await response.json();
+
+      document.getElementById('kpi-penitip').textContent = payload.ringkasan.selesai_penitip;
+      document.getElementById('kpi-agen').textContent = payload.ringkasan.selesai_agen;
+      document.getElementById('kpi-fee').textContent = formatRupiah(payload.ringkasan.total_fee);
+
+      renderKantinChart(payload.per_kantin);
+      renderStatusChart(payload.per_status);
+      renderJamChart(payload.per_jam);
+    } catch (err) {
+      showError(`Gagal memuat data dashboard (${err.message}). Coba muat ulang halaman.`);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', loadDashboard);
+</script>
+{% endblock %}
