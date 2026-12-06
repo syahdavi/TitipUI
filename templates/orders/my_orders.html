@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% import "jastip/_ui.html" as ui with context %}
+{% block title %}Pesanan Saya · TitipUI{% endblock %}
+{% block content %}
+<h1 class="mb-6 text-3xl font-bold">Pesanan Saya</h1>
+<nav class="mb-5 flex flex-wrap gap-2" aria-label="Peran dalam transaksi">
+  {% for role in ['penitip','agen'] %}
+    <a class="{{ ui.button if tab == role else ui.secondary }}" {% if tab == role %}aria-current="page"{% endif %}
+      href="{{ url_for('orders.my_orders', tab=role) }}">Sebagai {{ role|capitalize }} · {{ counts[role] }} aktif</a>
+  {% endfor %}
+</nav>
+<div class="grid gap-4 md:grid-cols-2">
+  {% for o in orders %}
+    <article class="{{ ui.panel }} space-y-3">
+      <div class="flex justify-between items-center"><span>Pesanan #{{ o.id }}</span>{{ ui.status_badge(o.status) }}</div>
+      <h2 class="text-xl font-bold">{{ o.items_desc }}</h2>
+      <p>{{ o.nama_kantin }} · {{ o.pickup_location }} · {{ o.pickup_time }}</p>
+      {% if tab == 'agen' and o.source_type == 'open_jastip' and o.status == 'negosiasi' %}
+        <p class="font-bold text-amber-800">Menunggu persetujuanmu</p>
+      {% endif %}
+      <a class="{{ ui.secondary }}" href="{{ url_for('orders.detail', order_id=o.id) }}">Lihat detail</a>
+    </article>
+  {% else %}<p>Belum ada pesanan sebagai {{ tab }}.</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% import "jastip/_ui.html" as ui with context %}
+{% block title %}Pesanan #{{ order.id }} · TitipUI{% endblock %}
+{% block content %}
+<a class="underline" href="{{ url_for('orders.my_orders',tab='penitip' if requester else 'agen') }}">Kembali ke Pesanan Saya</a>
+<header class="my-5 flex items-center gap-4 flex-wrap">
+  <h1 class="text-3xl font-bold">Pesanan #{{ order.id }}</h1>{{ ui.status_badge(order.status) }}
+</header>
+<ol aria-label="Tahap pengantaran" class="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+  {% for step in steps %}
+    <li class="border-t-4 py-2 text-sm {{ 'border-indigo-600 font-bold' if loop.index0 <= step_index else 'border-slate-200 text-slate-500' }}"
+        {% if order.status == step %}aria-current="step"{% endif %}>{{ step|replace('_',' ')|title }}</li>
+  {% endfor %}
+</ol>
+<div class="grid items-start gap-5 lg:grid-cols-2">
+  <div class="grid gap-4">
+    <section class="{{ ui.panel }} space-y-3">
+      <h2 class="text-xl font-bold">{{ order.items_desc }}</h2>
+      <p>{{ order.nama_kantin }} · {{ 'Open Jastip' if order.jastip_slot_id else 'Menu Siaran' }}</p>
+      {% if order.notes %}<p>Catatan: {{ order.notes }}</p>{% endif %}
+      <p>Penitip: {{ order.penitip }} · Agen: {{ order.agen or 'Belum ada' }}</p>
+      <p>Serah-terima: {{ order.pickup_location }} · {{ order.pickup_detail or '' }} · {{ order.pickup_time }}</p>
+      <p>Estimasi makanan: <strong>{{ order.estimated_price|rupiah }}</strong></p>
+      <p>{{ 'Usulan fee' if order.agreed_fee is none else 'Fee disepakati' }}:
+        {{ (order.proposed_fee if order.agreed_fee is none else order.agreed_fee)|rupiah }}</p>
+    </section>
+    {% if order.actual_price is not none %}
+      <section class="{{ ui.panel }} space-y-2">
+        <h2 class="text-xl font-bold">Rincian pembayaran COD</h2>
+        <p>Harga asli: {{ order.actual_price|rupiah }} · Fee: {{ order.agreed_fee|rupiah }}</p>
+        <p class="text-lg font-bold">Total bayar: {{ (order.actual_price + (order.agreed_fee or 0))|rupiah }}</p>
+        {% if order.receipt_image %}<a href="{{ url_for('static',filename='uploads/'+order.receipt_image) }}">
+          <img class="mt-2 max-h-80 rounded-lg" src="{{ url_for('static',filename='uploads/'+order.receipt_image) }}" alt="Foto struk pesanan {{ order.id }}"></a>{% endif %}
+      </section>
+    {% endif %}
+  </div>
+  <div class="grid gap-4">
+    <section class="{{ ui.panel }}">
+      <h2 class="mb-2 font-bold">Kontak {{ 'agen' if requester else 'penitip' }}</h2>
+      {% if contact %}<a class="underline" href="https://wa.me/{{ wa_number }}">WhatsApp {{ contact }}</a>
+      {% elif order.status == 'dibatalkan' %}<p>Kontak disembunyikan karena pesanan dibatalkan.</p>
+      {% else %}<p>Nomor WhatsApp akan muncul setelah pesanan disetujui.</p>{% endif %}
+    </section>
+    {% if visible_pin %}
+      <section class="rounded-2xl bg-amber-50 border border-amber-200 p-5">
+        <h2 class="font-bold">PIN serah-terima</h2><p class="text-3xl font-mono tracking-widest my-2">{{ visible_pin }}</p>
+        <p>Sebutkan PIN ke agen hanya setelah makanan diterima dan dibayar.</p>
+      </section>
+    {% endif %}
+    {% if not requester and order.source_type == 'open_jastip' and order.status == 'negosiasi' %}
+      <div class="{{ ui.panel }} flex gap-3">
+        <form method="post" action="{{ url_for('jastip.approve_order',order_id=order.id) }}"><button class="{{ ui.button }}">Setujui</button></form>
+        <form method="post" action="{{ url_for('jastip.reject_order',order_id=order.id) }}"><button class="{{ ui.secondary }}">Tolak</button></form>
+      </div>
+    {% elif requester and order.source_type == 'broadcast' and order.status in ('terbuka','negosiasi') %}
+      <a class="{{ ui.secondary }}" href="{{ url_for('broadcast.detail',order_id=order.id) }}">Kelola tawaran fee</a>
+    {% elif not requester and order.status == 'disetujui' %}
+      <form method="post" action="{{ url_for('orders.start_buying',order_id=order.id) }}"><button class="{{ ui.button }}">Mulai beli</button></form>
+    {% elif not requester and order.status == 'sedang_dibeli' %}
+      <form method="post" enctype="multipart/form-data" action="{{ url_for('orders.mark_ready',order_id=order.id) }}" class="{{ ui.panel }} grid gap-4">
+        {{ ui.field('actual_price','Harga asli pada struk (Rp)','number',min_value=1) }}
+        <label>Foto struk · JPG, PNG, atau WebP, maksimal 2 MB<input class="{{ ui.input }}" name="receipt" type="file" accept=".jpg,.jpeg,.png,.webp" required></label>
+        <button class="{{ ui.button }}">Unggah struk &amp; siap diantar</button>
+      </form>
+    {% elif not requester and order.status == 'siap_diantar' %}
+      <form method="post" action="{{ url_for('orders.complete',order_id=order.id) }}" class="{{ ui.panel }} grid gap-3">
+        <label>PIN dari penitip<input class="{{ ui.input }}" name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label>
+        <button class="{{ ui.button }}">Konfirmasi selesai</button>
+      </form>
+    {% elif order.status == 'selesai' %}
+      {% if reviewed %}<p>Kamu sudah memberi ulasan ✓</p>
+      {% else %}<a class="{{ ui.button }}" href="{{ url_for('profile.review',order_id=order.id) }}">Beri rating</a>{% endif %}
+    {% endif %}
+    {% if order.status not in ('selesai','dibatalkan') %}
+      <form method="post" action="{{ url_for('orders.cancel',order_id=order.id) }}"
+            {% if penalized %}onsubmit="return confirm('Pesanan sudah disetujui. Pembatalan akan tercatat di profilmu (cancel count +1). Yakin?')"{% endif %}>
+        <button class="text-rose-700 underline">Batalkan pesanan</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
