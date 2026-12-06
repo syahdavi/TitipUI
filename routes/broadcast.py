@@ -17,7 +17,7 @@ def feed():
     status_cod = cek_batas_cod(30000)
     info_kalkulator = f" | Rekomendasi Fee: Rp{rekomendasi_fee:,} | COD: {status_cod['pesan']}"
     return render_template(
-        "placeholder.html",
+        "broadcast/feed.html",
         page_title="Menu Siaran (Request Titip)",
         owner="Anggota 2 (Mode 1)",
         description="Daftar pesanan titip terbuka lengkap dengan pencarian, filter, ambil langsung, dan tawar fee." + info_kalkulator,
