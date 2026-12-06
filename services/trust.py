@@ -1,11 +1,32 @@
-"""Layanan statistik reputasi dan Trust Score pengguna.
+"""Layanan statistik reputasi dan Trust Score pengguna (Anggota 1 — CP1 & CP5).
 
-Versi awal (CP1): menghitung rata-rata rating, jumlah transaksi selesai,
-dan jumlah pembatalan. Aturan lengkap badge akan ditambahkan pada CP5.
+Logika penentuan badge dipisahkan menjadi fungsi murni `determine_badge()`
+agar mudah dibaca dan diuji dengan `pytest` tanpa perlu database.
 """
 
 from constants import STATUS_SELESAI
 from database import get_db
+
+BADGE_WARNING = "⚠️ Perlu Hati-hati"
+BADGE_TRUSTED = "🏅 Terpercaya"
+BADGE_ACTIVE = "✅ Aktif"
+BADGE_NEW = "🆕 Pengguna Baru"
+
+
+def determine_badge(avg_rating, completed_count, cancel_count):
+    """Menentukan Trust Badge berdasarkan riwayat reputasi pengguna.
+
+    Urutan pengecekan penting: penalti pembatalan (`cancel_count >= 3`)
+    selalu diperiksa lebih dulu agar akun yang sering membatalkan pesanan
+    tidak tetap mendapat badge Terpercaya.
+    """
+    if cancel_count >= 3:
+        return BADGE_WARNING
+    if completed_count >= 5 and avg_rating >= 4.5:
+        return BADGE_TRUSTED
+    if completed_count >= 1:
+        return BADGE_ACTIVE
+    return BADGE_NEW
 
 
 def get_user_stats(user_id):
@@ -52,5 +73,5 @@ def get_user_stats(user_id):
         "avg_rating": avg_rating,
         "completed_count": completed_count,
         "cancel_count": cancel_count,
-        "badge": "🆕 Pengguna Baru",  # Dilengkapi dengan determine_badge() di CP5
+        "badge": determine_badge(avg_rating, completed_count, cancel_count),
     }
