@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}TitipUI — Jastip Antar-Kantin UI{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Navbar Utama -->
+  <header class="bg-slate-900 text-white shadow-sm sticky top-0 z-30">
+    <nav class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="{{ url_for('index') }}" class="flex items-center gap-2 font-bold text-lg tracking-tight">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-amber-400 text-slate-900 font-extrabold text-sm">UI</span>
+        <span>Titip<span class="text-amber-400">UI</span></span>
+      </a>
+
+      <!-- Menu Navigasi -->
+      <div class="flex flex-wrap items-center gap-1 sm:gap-2 text-sm font-medium">
+        <a href="{{ url_for('broadcast.feed') }}"
+           class="px-3 py-1.5 rounded-lg transition {% if request.endpoint and request.endpoint.startswith('broadcast.') %}bg-slate-700 text-amber-300{% else %}text-slate-200 hover:bg-slate-800 hover:text-white{% endif %}">
+          Menu Siaran
+        </a>
+        <a href="{{ url_for('jastip.list_agents') }}"
+           class="px-3 py-1.5 rounded-lg transition {% if request.endpoint and request.endpoint.startswith('jastip.') %}bg-slate-700 text-amber-300{% else %}text-slate-200 hover:bg-slate-800 hover:text-white{% endif %}">
+          Open Jastip
+        </a>
+        <a href="{{ url_for('orders.my_orders') }}"
+           class="px-3 py-1.5 rounded-lg transition {% if request.endpoint and request.endpoint.startswith('orders.') %}bg-slate-700 text-amber-300{% else %}text-slate-200 hover:bg-slate-800 hover:text-white{% endif %}">
+          Pesanan Saya
+        </a>
+        <a href="{{ url_for('dashboard.index') }}"
+           class="px-3 py-1.5 rounded-lg transition {% if request.endpoint and request.endpoint.startswith('dashboard.') %}bg-slate-700 text-amber-300{% else %}text-slate-200 hover:bg-slate-800 hover:text-white{% endif %}">
+          Dashboard
+        </a>
+        <a href="{{ url_for('profile.my_profile') }}"
+           class="px-3 py-1.5 rounded-lg transition {% if request.endpoint and request.endpoint.startswith('profile.') %}bg-slate-700 text-amber-300{% else %}text-slate-200 hover:bg-slate-800 hover:text-white{% endif %}">
+          Profil
+        </a>
+      </div>
+
+      <!-- Status Akun -->
+      <div class="flex items-center gap-2 text-sm">
+        {% if user %}
+          <span class="text-slate-300 hidden md:inline">Halo, <strong class="text-white">{{ user["nama"] }}</strong></span>
+          <a href="{{ url_for('auth.logout') }}"
+             class="px-3 py-1.5 rounded-lg border border-slate-600 text-slate-200 hover:bg-slate-800 transition">
+            Logout
+          </a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}"
+             class="px-3 py-1.5 rounded-lg text-slate-200 hover:bg-slate-800 transition">
+            Login
+          </a>
+          <a href="{{ url_for('auth.register') }}"
+             class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-900 font-semibold hover:bg-amber-300 transition">
+            Daftar
+          </a>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+
+  <!-- Area Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="max-w-6xl w-full mx-auto px-4 pt-4 space-y-2">
+        {% for category, message in messages %}
+          {% if category == "success" %}
+            <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+              {{ message }}
+            </div>
+          {% elif category == "error" %}
+            <div class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+              {{ message }}
+            </div>
+          {% else %}
+            <div class="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">
+              {{ message }}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Konten Utama -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white mt-auto">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p><strong>TitipUI</strong> — Platform Jasa Titip Makanan &amp; Minuman Antar-Kantin Kampus UI</p>
+      <p>Proyek Akhir DDP 1 Gasal 2026/2027 &middot; Kelompok D10 Fasilkom UI</p>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>
