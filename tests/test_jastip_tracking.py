@@ -71,3 +71,34 @@ def test_jadwal_dan_persetujuan(users):
     assert row("SELECT cancel_count FROM users WHERE id=1")[0] == 1
     assert tuple(row("SELECT status, used_quota FROM open_jastips WHERE id=?", sid)) == ("open", 0)
     assert "wa.me/" not in buyer.get(f"/orders/{oid}").text
+
+
+def test_titip_sampai_rating(users):
+    buyer, runner, stranger = users
+    slot(runner, unlimited="on", is_negotiable="on")
+    sid = row("SELECT MAX(id) FROM open_jastips")[0]
+    assert row("SELECT max_quota FROM open_jastips WHERE id=?", sid)[0] is None
+    oid = int(order(buyer, sid).location.rsplit("/", 1)[1])
+    runner.post(f"/jastip/orders/{oid}/approve")
+    assert tuple(row("SELECT status, used_quota FROM open_jastips WHERE id=?", sid)) == ("open", 1)
+    path = f"/orders/{oid}"
+    assert "PIN serah-terima" in buyer.get(path).text
+    assert "PIN serah-terima" not in runner.get(path).text
+    assert "wa.me/6281234567802" in buyer.get(path).text
+    assert buyer.post(path + "/start-buying").status_code == 403
+    runner.post(path + "/start-buying")
+    runner.post(path + "/ready", data={"actual_price": "24000", "receipt": (BytesIO(b"txt"), "a.jpg")})
+    assert row("SELECT status FROM orders WHERE id=?", oid)[0] == "sedang_dibeli"
+    runner.post(path + "/ready", data={"actual_price": "24000", "receipt": (BytesIO(b"\xff\xd8\xff"), "foto.JPG")})
+    assert "Total bayar: Rp31.000" in buyer.get(path).text
+    pin = row("SELECT handshake_pin FROM orders WHERE id=?", oid)[0]
+    assert f">{pin}</p>" in buyer.get(path).text
+    assert f">{pin}</p>" not in runner.get(path).text
+    assert stranger.post(path + "/complete", data={"pin": pin}).status_code == 403
+    runner.post(path + "/complete", data={"pin": "xxxx"})
+    assert row("SELECT status FROM orders WHERE id=?", oid)[0] == "siap_diantar"
+    runner.post(path + "/complete", data={"pin": pin})
+    assert row("SELECT status FROM orders WHERE id=?", oid)[0] == "selesai"
+    assert f"/review/{oid}" in buyer.get(path).text
+    assert "PIN serah-terima" not in buyer.get(path).text
+    assert runner.get(f"/review/{oid}").status_code == 200
