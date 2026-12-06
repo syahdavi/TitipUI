@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Beri Rating &amp; Ulasan Pesanan #{{ order["id"] }} — TitipUI{% endblock %}
+
+{% block main_class %}flex items-center justify-center px-4 sm:px-8 lg:px-12 py-12 lg:py-14{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-2xl bg-surface border border-line rounded-2xl p-6 sm:p-10 shadow-sm flex flex-col gap-8">
+
+  <div class="flex flex-col gap-1.5">
+    <h1 class="font-headline text-headline-lg text-navy">Beri Rating &amp; Ulasan</h1>
+    <p class="text-body-md text-ink-muted">
+      Penilaian Anda membantu menjaga kepercayaan transaksi antar-sivitas UI.
+    </p>
+  </div>
+
+  <!-- Ringkasan Pesanan Selesai -->
+  <section class="bg-canvas border border-line rounded-2xl p-5 sm:p-6 flex flex-col gap-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-navy text-makara flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-xl">storefront</span>
+        </div>
+        <div>
+          <p class="font-headline text-title-sm text-navy">
+            {{ order["nama_kantin"] }}
+            <span class="font-mono text-label-sm text-ink-subtle font-medium ml-1">#{{ order["id"] }}</span>
+          </p>
+          <p class="text-label-sm text-ink-muted">
+            {{ partner_role }}:
+            <a href="{{ url_for('profile.view_profile', user_id=partner_id) }}"
+               class="font-semibold text-navy hover:underline decoration-makara decoration-2 underline-offset-2">
+              {{ partner_nama }}
+            </a>
+            ({{ partner_fakultas }} UI)
+          </p>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface border border-line text-navy text-label-sm shrink-0">
+        <span class="material-symbols-outlined text-base text-success" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+        <span>Selesai</span>
+      </span>
+    </div>
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-body-md">
+      <div>
+        <p class="text-navy font-medium">{{ order["items_desc"] }}</p>
+        <p class="text-label-sm text-ink-subtle">
+          Diantar ke {{ order["pickup_detail"] or order["pickup_location"] }}
+          ({{ order["pickup_location"] }}) &bull; COD Terverifikasi
+        </p>
+      </div>
+      <div class="sm:text-right shrink-0">
+        <p class="text-label-sm text-ink-muted">Total COD</p>
+        <p class="font-mono text-headline-md text-navy tabular-nums">{{ total_cod | rupiah }}</p>
+      </div>
+    </div>
+  </section>
+
+  {% if error %}
+    <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-body-md text-rose-900 flex items-center gap-2.5">
+      <span class="material-symbols-outlined text-xl text-rose-600 shrink-0">error</span>
+      <span>{{ error }}</span>
+    </div>
+  {% endif %}
+
+  <!-- Form Rating & Komentar -->
+  <form method="post" action="{{ url_for('profile.review', order_id=order['id']) }}" class="flex flex-col gap-6">
+    <!-- Pemilih Bintang 1-5 (radio button asli untuk aksesibilitas) -->
+    <div class="flex flex-col gap-3">
+      <span class="text-label-md text-navy">{{ question_text }}</span>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-canvas border border-line rounded-xl px-5 sm:px-6 py-4">
+        <div id="star-picker" class="flex items-center gap-2 sm:gap-3" role="radiogroup" aria-label="Pilih Rating Bintang 1 sampai 5">
+          {% for val in range(1, 6) %}
+            <label for="star-{{ val }}" data-star="{{ val }}"
+                   class="cursor-pointer hover:scale-110 transition-transform {% if val <= selected_rating %}text-makara{% else %}text-line{% endif %}"
+                   title="{{ val }} Bintang">
+              <input id="star-{{ val }}" type="radio" name="rating" value="{{ val }}"
+                     class="sr-only" required
+                     {% if val == selected_rating %}checked{% endif %}
+                     onchange="setRating({{ val }})">
+              <span class="material-symbols-outlined text-4xl"
+                    style="font-variation-settings: 'FILL' {% if val <= selected_rating %}1{% else %}0{% endif %};">star</span>
+            </label>
+          {% endfor %}
+        </div>
+        <span id="rating-label" class="font-mono text-label-md text-navy">{{ rating_labels[selected_rating] }}</span>
+      </div>
+    </div>
+
+    <!-- Textarea Komentar Singkat -->
+    <div class="flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-2">
+        <label for="review-comment" class="text-label-md text-navy">
+          Komentar Singkat <span class="text-ink-subtle font-normal">(opsional)</span>
+        </label>
+        <span id="char-count" class="font-mono text-label-sm text-ink-subtle tabular-nums">
+          {{ comment | length }} / {{ max_comment_len }} karakter
+        </span>
+      </div>
+      <textarea id="review-comment" name="comment" rows="4" maxlength="{{ max_comment_len }}"
+                oninput="updateCharCount(this)"
+                placeholder="Ceritakan pengalaman Anda (misal: ketepatan waktu, kondisi makanan, atau komunikasi)..."
+                class="w-full rounded-xl border-line bg-canvas px-4 py-3 text-body-md text-navy placeholder:text-ink-subtle focus:border-navy focus:ring-navy resize-none">{{ comment }}</textarea>
+    </div>
+
+    <!-- Tombol Aksi -->
+    <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-4 border-t border-line">
+      <a href="{{ back_url }}"
+         class="px-6 py-3 rounded-xl border border-line bg-surface hover:bg-canvas text-label-md text-navy text-center transition-colors whitespace-nowrap">
+        Kembali
+      </a>
+      <button type="submit"
+              class="px-7 py-3 rounded-xl bg-makara hover:bg-makara-hover text-navy font-headline text-title-sm font-bold transition-colors whitespace-nowrap">
+        Kirim Ulasan
+      </button>
+    </div>
+  </form>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const RATING_LABELS = {
+    1: '1/5 — Kurang Puas',
+    2: '2/5 — Cukup',
+    3: '3/5 — Baik',
+    4: '4/5 — Puas',
+    5: '5/5 — Sangat Puas'
+  };
+  const MAX_LEN = {{ max_comment_len }};
+
+  function setRating(val) {
+    const items = document.querySelectorAll('#star-picker label[data-star]');
+    items.forEach((item) => {
+      const starVal = Number(item.getAttribute('data-star'));
+      const icon = item.querySelector('.material-symbols-outlined');
+      if (starVal <= val) {
+        item.classList.add('text-makara');
+        item.classList.remove('text-line');
+        icon.style.fontVariationSettings = "'FILL' 1";
+      } else {
+        item.classList.remove('text-makara');
+        item.classList.add('text-line');
+        icon.style.fontVariationSettings = "'FILL' 0";
+      }
+    });
+    document.getElementById('rating-label').textContent = RATING_LABELS[val] || '';
+  }
+
+  function updateCharCount(textarea) {
+    document.getElementById('char-count').textContent = `${textarea.value.length} / ${MAX_LEN} karakter`;
+  }
+</script>
+{% endblock %}
