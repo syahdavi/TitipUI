@@ -21,7 +21,8 @@
           <a class="underline" href="{{ url_for('profile.view_profile', user_id=slot.runner_id) }}">{{ slot.nama }}</a> · {{ slot.fakultas }}</div>
         <span class="text-sm">{{ badges[slot.runner_id] }}</span>
       </div>
-      <p><strong>{{ slot.service_date }} · {{ slot.available_start }}–{{ slot.available_end }}</strong> · Antar ke {{ slot.delivery_area }}</p>
+      <a class="inline-block text-sm underline mb-2" href="{{ url_for('peta.index', kantin=slot.canteen_id) }}" target="_blank" rel="noopener">Lihat peta kantin ↗</a>
+    <p><strong>{{ slot.service_date }} · {{ slot.available_start }}–{{ slot.available_end }}</strong> · Antar ke {{ slot.delivery_area }}</p>
       <p>{{ slot.default_fee|rupiah }} · {{ 'Bisa nego' if slot.is_negotiable else 'Tarif tetap' }}</p>
       <p class="text-sm font-medium text-slate-600">{% if slot.max_quota is none %}Tanpa batas{% else %}Sisa kuota: {{ slot.max_quota - slot.used_quota }}/{{ slot.max_quota }}{% endif %}</p>
       {% if slot.status == 'full' %}<span class="inline-block rounded bg-slate-100 px-3 py-1">Penuh</span>{% endif %}
