@@ -24,16 +24,24 @@ from constants import (
 )
 from database import get_db, init_db
 
+JAM_KANTIN = "07:00 - 19:00"
+
+# Nama sebelumnya, nama tampilan, fakultas, lokasi. Urutan menjaga ID data demo.
 CANTEENS_DATA = [
-    ("Kantin Fasilkom (Kantin Pacil)", "Fasilkom", "07:00-17:00", "Samping Gedung A/B Fasilkom"),
-    ("Kantin FIB (Kansas)", "FIB", "07:00-17:00", "Tengah area Fakultas Ilmu Pengetahuan Budaya"),
-    ("Kantin FISIP (Takor)", "FISIP", "07:00-17:30", "Dekat taman FISIP"),
-    ("Kantin FT (Dallas)", "FT", "07:00-18:00", "Area Fakultas Teknik"),
-    ("Kantin FEB (Balsem)", "FEB", "07:00-17:00", "Dekat Gedung Dekanat FEB"),
-    ("Kantin FMIPA", "FMIPA", "07:30-16:30", "Belakang Gedung Departemen FMIPA"),
-    ("Kantin FH", "FH", "07:30-16:30", "Samping Gedung Fakultas Hukum"),
-    ("Kantin Vokasi", "Vokasi", "07:30-16:30", "Lantai dasar area Program Pendidikan Vokasi"),
-    ("Area Perpustakaan Pusat (Perpusat)", "Perpusat", "08:00-19:00", "Lantai 1 & area danau Perpusat UI"),
+    ("Kantin Fasilkom (Kantin Pacil)", "Kantin Fasilkom (KANCIL)", "Fasilkom", "Samping Gedung A/B Fasilkom"),
+    ("Kantin FIB (Kansas)", "Kantin FIB (KANSAS)", "FIB", "Tengah area Fakultas Ilmu Pengetahuan Budaya"),
+    ("Kantin FISIP (Takor)", "Kantin FISIP (TAKOR/BALSEM)", "FISIP", "Dekat taman FISIP"),
+    ("Kantin FT (Dallas)", "Kantin FT (KANTEK)", "FT", "Area Fakultas Teknik"),
+    ("Kantin FEB (Balsem)", "Kantin FEB (KAFE)", "FEB", "Dekat Gedung Dekanat FEB"),
+    ("Kantin FMIPA", "Kantin FMIPA (DALLAS)", "FMIPA", "Belakang Gedung Departemen FMIPA"),
+    ("Kantin FH", "Kantin FH (KANMER)", "FH", "Samping Gedung Fakultas Hukum"),
+    ("Kantin Vokasi", "Kantin Vokasi (KANVOK)", "Vokasi", "Lantai dasar area Program Pendidikan Vokasi"),
+    ("Area Perpustakaan Pusat (Perpusat)", "Area Perpusat", "Perpusat", "Lantai 1 & area danau Perpusat UI"),
+    (None, "Kantin RIK (KANRIK)", "RIK", None),
+    (None, "Kantin FPsi (KANJIW)", "FPsi", None),
+    (None, "Kantin FIA (BAMEN)", "FIA", None),
+    (None, "Kantin Fasilkom Lama (BALGEBUN)", "Fasilkom", None),
+    (None, "Kantin FKM (KANKES)", "FKM", None),
 ]
 
 DEMO_PASSWORD = "demo1234"
@@ -45,19 +53,28 @@ USERS_DATA = [
 ]
 
 
+def sync_canteens(db):
+    """Perbarui daftar kantin tanpa mengubah ID yang dirujuk pesanan."""
+    with db:
+        for old_name, name, faculty, location in CANTEENS_DATA:
+            updated = db.execute(
+                "UPDATE canteens SET nama_kantin = ?, jam_buka = ? "
+                "WHERE nama_kantin IN (?, ?)",
+                (name, JAM_KANTIN, old_name, name),
+            )
+            if not updated.rowcount:
+                db.execute(
+                    "INSERT INTO canteens (nama_kantin, fakultas, jam_buka, lokasi_singkat) "
+                    "VALUES (?, ?, ?, ?)", (name, faculty, JAM_KANTIN, location),
+                )
+
+
 def seed_all():
     """Menginisialisasi ulang database dan mengisi data contoh."""
     init_db()
     db = get_db()
 
-    # 1. Kantin UI (9 lokasi)
-    db.executemany(
-        """
-        INSERT INTO canteens (nama_kantin, fakultas, jam_buka, lokasi_singkat)
-        VALUES (?, ?, ?, ?)
-        """,
-        CANTEENS_DATA,
-    )
+    sync_canteens(db)
 
     # 2. Akun demo (3 mahasiswa UI, password ter-hash: demo1234)
     password_hash = generate_password_hash(DEMO_PASSWORD)
@@ -191,7 +208,16 @@ def seed_all():
 
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--kantin", action="store_true", help="Perbarui kantin pada database yang sudah ada")
+    args = parser.parse_args()
     with app.app_context():
+        if args.kantin:
+            sync_canteens(get_db())
+            print("Daftar kantin diperbarui.")
+            raise SystemExit(0)
         seed_all()
     print("Seed data TitipUI berhasil diisi!")
     print("Akun demo (password: demo1234):")

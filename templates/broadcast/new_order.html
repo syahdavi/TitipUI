@@ -71,7 +71,7 @@
         <option value="" disabled {% if not form_data.get('canteen_id') %}selected{% endif %}>Pilih kantin di dalam kampus UI</option>
         {% for c in canteens %}
           <option value="{{ c['id'] }}" {% if form_data.get('canteen_id') == c['id']|string %}selected{% endif %}>
-            {{ c["nama_kantin"] }} ({{ c["fakultas"] }}{% if c["jam_buka"] %} &middot; {{ c["jam_buka"] }}{% endif %})
+            {{ c["nama_kantin"] }}{% if c["jam_buka"] %} ({{ c["jam_buka"] }}){% endif %}
           </option>
         {% endfor %}
       </select>
