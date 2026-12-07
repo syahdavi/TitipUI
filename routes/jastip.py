@@ -1,5 +1,6 @@
 """Jadwal agen dan permintaan titip langsung (Mode 2)."""
 import re
+from datetime import date, datetime, timedelta, timezone
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, session, url_for
 
@@ -22,6 +23,22 @@ SLOT_QUERY = """
 """
 
 
+def today_wib():
+    """Tanggal kampus UI terlepas dari zona waktu server."""
+    return datetime.now(timezone(timedelta(hours=7))).date().isoformat()
+
+
+def schedule_date(value, today):
+    """Terima tanggal kalender hari ini atau sesudahnya dalam format ISO."""
+    try:
+        parsed = date.fromisoformat(value)
+    except ValueError:
+        raise ValueError("Pilih tanggal jadwal yang valid.") from None
+    if parsed.isoformat() != value or value < today:
+        raise ValueError("Pilih tanggal hari ini atau sesudahnya.")
+    return value
+
+
 def number(raw, label, minimum=0):
     """Baca bilangan bulat yang bisa disimpan SQLite."""
     try:
@@ -35,14 +52,20 @@ def number(raw, label, minimum=0):
 
 def canteens():
     """Ambil pilihan kantin untuk filter dan formulir."""
-    return get_db().execute("SELECT id, nama_kantin FROM canteens ORDER BY nama_kantin").fetchall()
+    return get_db().execute("SELECT id, nama_kantin, jam_buka FROM canteens ORDER BY nama_kantin").fetchall()
 
 
 @jastip_bp.get("/")
 def list_agents():
     """Tampilkan jadwal aktif dan penuh, sesuai kantin dan jam pilihan."""
-    sql = SLOT_QUERY + " WHERE j.status IN (?, ?)"
-    params = [SLOT_OPEN, SLOT_FULL]
+    today = today_wib()
+    try:
+        day = schedule_date(request.args.get("service_date", today), today)
+    except ValueError as err:
+        flash(str(err), "error")
+        return redirect(url_for("jastip.list_agents"))
+    sql = SLOT_QUERY + " WHERE j.status IN (?, ?) AND j.service_date = ?"
+    params = [SLOT_OPEN, SLOT_FULL, day]
     if request.args.get("canteen_id"):
         sql += " AND j.canteen_id = ?"
         params.append(request.args["canteen_id"])
@@ -55,23 +78,32 @@ def list_agents():
     sql += " ORDER BY (j.status = ?) DESC, j.available_start, j.id DESC"
     slots = get_db().execute(sql, [*params, SLOT_OPEN]).fetchall()
     badges = {uid: get_user_stats(uid)["badge"] for uid in {s["runner_id"] for s in slots}}
-    return render_template("jastip/list_agents.html", slots=slots, canteens=canteens(), badges=badges)
+    return render_template("jastip/list_agents.html", slots=slots, canteens=canteens(), badges=badges, day=day, today=today)
 
 
 @jastip_bp.route("/new", methods=["GET", "POST"])
 @login_required
 def new_slot():
     """Validasi jam, kuota dan fee lalu terbitkan jadwal agen."""
+    today = today_wib()
     choices = canteens()
     if request.method == "POST":
         form = request.form
         try:
+            day = schedule_date(form.get("service_date", today), today)
             canteen_id = number(form.get("canteen_id"), "Kantin", 1)
-            if canteen_id not in {c["id"] for c in choices}:
+            canteen = next((c for c in choices if c["id"] == canteen_id), None)
+            if canteen is None:
                 raise ValueError("Pilih kantin yang tersedia.")
             start, end = form.get("available_start", ""), form.get("available_end", "")
             if not TIME.fullmatch(start) or not TIME.fullmatch(end) or start >= end:
                 raise ValueError("Jam selesai harus setelah jam mulai pada hari yang sama.")
+            hours = (canteen["jam_buka"] or "").split("-")
+            if len(hours) != 2:
+                raise ValueError("Jam buka kantin ini belum tersedia.")
+            opening, closing = (hour.strip() for hour in hours)
+            if start < opening or end > closing:
+                raise ValueError(f"Jadwal harus dalam jam buka kantin, {opening}–{closing} WIB.")
             area = form.get("delivery_area", "").strip()
             if not area:
                 raise ValueError("Isi area antar.")
@@ -82,15 +114,15 @@ def new_slot():
         else:
             db = get_db()
             db.execute("""
-                INSERT INTO open_jastips (runner_id, canteen_id, available_start, available_end,
+                INSERT INTO open_jastips (runner_id, canteen_id, service_date, available_start, available_end,
                     delivery_area, max_quota, default_fee, is_negotiable, status)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (session["user_id"], canteen_id, start, end, area, quota, fee,
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (session["user_id"], canteen_id, day, start, end, area, quota, fee,
                   int(bool(form.get("is_negotiable"))), SLOT_OPEN))
             db.commit()
             flash("Jadwal jastip diterbitkan.", "success")
-            return redirect(url_for("jastip.list_agents"))
-    return render_template("jastip/new_slot.html", canteens=choices)
+            return redirect(url_for("jastip.list_agents", service_date=day))
+    return render_template("jastip/new_slot.html", canteens=choices, today=today)
 
 
 @jastip_bp.post("/<int:slot_id>/close")
@@ -118,6 +150,9 @@ def order_to_agent(slot_id):
     if slot is None:
         abort(404)
     uid = session["user_id"]
+    if slot["service_date"] < today_wib():
+        flash("Tanggal jadwal ini sudah berlalu.", "error")
+        return redirect(url_for("jastip.list_agents"))
     if slot["runner_id"] == uid or slot["status"] != SLOT_OPEN:
         flash("Pilih jadwal agen lain yang masih tersedia.", "error")
         return redirect(url_for("jastip.list_agents"))
@@ -181,15 +216,15 @@ def approve_order(order_id):
         updated = db.execute("""
             UPDATE open_jastips SET used_quota = used_quota + 1,
                 status = CASE WHEN used_quota + 1 >= max_quota THEN ? ELSE ? END
-            WHERE id = ? AND status = ? AND (max_quota IS NULL OR used_quota < max_quota)
-        """, (SLOT_FULL, SLOT_OPEN, order["jastip_slot_id"], SLOT_OPEN))
+            WHERE id = ? AND status = ? AND service_date >= ? AND (max_quota IS NULL OR used_quota < max_quota)
+        """, (SLOT_FULL, SLOT_OPEN, order["jastip_slot_id"], SLOT_OPEN, today_wib()))
         if updated.rowcount:
             db.execute("UPDATE orders SET agreed_fee = proposed_fee, handshake_pin = ? WHERE id = ?",
                        (generate_pin(), order_id))
             if change_status(order_id, STATUS_DISETUJUI):
                 flash("Pesanan disetujui.", "success")
         else:
-            flash("Kuota jadwalmu sudah penuh atau jadwal sudah ditutup.", "error")
+            flash("Kuota jadwalmu sudah penuh atau jadwal sudah berakhir.", "error")
     return redirect(url_for("orders.detail", order_id=order_id))
 
 

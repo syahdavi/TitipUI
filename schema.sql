@@ -34,6 +34,7 @@ CREATE TABLE open_jastips (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     runner_id INTEGER NOT NULL REFERENCES users(id),
     canteen_id INTEGER NOT NULL REFERENCES canteens(id),
+    service_date TEXT NOT NULL DEFAULT (date('now', '+7 hours')),
     available_start TEXT NOT NULL,           -- Format "HH:MM", misal "11:30"
     available_end TEXT NOT NULL,             -- Format "HH:MM", misal "13:00"
     delivery_area TEXT NOT NULL,

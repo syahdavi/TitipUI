@@ -19,7 +19,7 @@
       <p>{{ order.nama_kantin }} · {{ 'Open Jastip' if order.jastip_slot_id else 'Menu Siaran' }}</p>
       {% if order.notes %}<p>Catatan: {{ order.notes }}</p>{% endif %}
       <p>Penitip: {{ order.penitip }} · Agen: {{ order.agen or 'Belum ada' }}</p>
-      <p>Serah-terima: {{ order.pickup_location }} · {{ order.pickup_detail or '' }} · {{ order.pickup_time }}</p>
+      <p>Serah-terima: {{ order.pickup_location }} · {{ order.pickup_detail or '' }} · {% if order.service_date %}{{ order.service_date }} · {% endif %}{{ order.pickup_time }}</p>
       <p>Estimasi makanan: <strong>{{ order.estimated_price|rupiah }}</strong></p>
       <p>{{ 'Usulan fee' if order.agreed_fee is none else 'Fee disepakati' }}:
         {{ (order.proposed_fee if order.agreed_fee is none else order.agreed_fee)|rupiah }}</p>

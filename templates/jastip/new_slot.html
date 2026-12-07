@@ -7,6 +7,7 @@
   <h1 class="my-5 text-3xl font-bold">Buka jadwal jastip</h1>
   <form class="{{ ui.panel }} grid gap-4" method="post">
     {{ ui.canteen_select(canteens, request.form.get('canteen_id','')) }}
+    {{ ui.field("service_date", "Tanggal jadwal (WIB)", "date", value=today, min_value=today) }}
     <div class="grid gap-4 sm:grid-cols-2">{{ ui.field('available_start','Jam mulai','time') }}{{ ui.field('available_end','Jam selesai','time') }}</div>
     {{ ui.field('delivery_area','Area antar') }}
     <div class="flex flex-wrap items-end gap-4">

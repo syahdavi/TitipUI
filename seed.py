@@ -23,6 +23,7 @@ from constants import (
     STATUS_TERBUKA,
 )
 from database import get_db, init_db
+from services.order_service import generate_pin
 
 JAM_KANTIN = "07:00 - 19:00"
 
@@ -138,14 +139,14 @@ def seed_all():
             "Nasi Goreng Kansas + Es Jeruk", "Tidak pedas",
             22000, None, 6000, 6000,
             "Perpusat", "Pintu utama Perpusat UI", "12:15", STATUS_DISETUJUI,
-            None, "0427",
+            None, generate_pin(),
         ),
         (
             SOURCE_BROADCAST, None, 3, 1, 3,
             "Siomay Takor + Thai Tea", "Bumbu kacang banyak",
             35000, None, 10000, 10000,
             "FT", "Rotunda / Gedung EC FT", "11:45", STATUS_SEDANG_DIBELI,
-            None, "8193",
+            None, generate_pin(),
         ),
         (
             SOURCE_BROADCAST, None, 1, 2, 6,
