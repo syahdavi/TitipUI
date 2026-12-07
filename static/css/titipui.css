@@ -1,0 +1,116 @@
+:root {
+  --espresso: #382417;
+  --cream: #f7f1e9;
+  --gold: #ffce83;
+  --muted: #68513f;
+  --edge: #decfbd;
+}
+body { margin: 0; font-family: "Plus Jakarta Sans", system-ui, sans-serif; background: var(--cream); color: var(--espresso); }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid #aa5b18; outline-offset: 3px;
+}
+.mast { isolation: isolate; color: white; position: sticky; top: 0; z-index: 35; }
+.mast::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(120deg,rgba(83,55,37,.94),rgba(48,30,19,.94));
+  border-bottom: 1px solid #f3d6ac55;
+  box-shadow: inset 0 1px #fff5e324, 0 3px 16px #462b151c;
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+}
+.mast-inner, .home-wrap { width: min(calc(100% - 48px), 1140px); margin-inline: auto; }
+.mast-inner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.mast a, .home-wrap a { text-decoration: none; }
+.wordmark { display: flex; align-items: center; color: white; font-size: 26px; font-weight: 800; letter-spacing: -1.8px; }
+.wordmark img { margin-right: 9px; }
+.wordmark span { color: var(--gold); }
+.app-nav, .account { display: flex; align-items: center; gap: 5px; }
+.app-nav a, .account a { min-height: 42px; padding: 0 11px; display: inline-flex; gap: 7px; align-items: center; font-size: 13px; font-weight: 700; color: #fff7eb; border-radius: 14px; }
+.app-nav svg, .account svg { width: 18px; height: 18px; }
+.app-nav a[aria-current], .app-nav a:hover { background: linear-gradient(150deg,#fff3d935,#fff1d912); color: #ffe0a7; box-shadow: inset 0 0 0 1px #ffebcd4d, inset 0 1px #fff5e26b; }
+.account .account-secondary { border: 1px solid #91735a; }
+.home-wrap { padding: 26px 0 54px; }
+.lunch-hero { display: flex; align-items: center; min-height: 340px; overflow: hidden; border-radius: 28px; color: white; background-color: #38200f; background-position: right center; background-size: cover; background-repeat: no-repeat; background-image: linear-gradient(90deg,#382110 2%,#432917d9 33%,transparent 70%), url('../brand/ayam-geprek.jpg'); }
+.hero-copy { padding: 36px 5%; }
+.location { display: flex; gap: 6px; align-items: center; color: #ffe2b8; font-size: 13px; font-weight: 650; margin: 0 0 17px; }
+.location svg { width: 17px; height: 17px; }
+.hero-copy h1 { margin: 0; font-size: clamp(50px, 5.2vw, 75px); font-weight: 800; line-height: .97; letter-spacing: -.065em; }
+.hero-copy h1 em { font-family: Georgia, serif; font-weight: 500; color: #ffdc8b; }
+.hero-detail { max-width: 36ch; margin: 17px 0 20px; font-size: 15px; color: #fff4e6; }
+.gold-button { display: inline-flex; align-items: center; gap: 17px; min-height: 44px; border-radius: 24px; padding: 0 18px; background: var(--gold); color: var(--espresso); font-weight: 800; font-size: 14px; }
+.gold-button svg { width: 18px; }
+.gold-button:hover { background: #ffe2a0; }
+.home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 30px; }
+.home-grid h2 { margin: 0; font-size: clamp(23px, 2vw, 29px); font-weight: 800; line-height: 1.2; letter-spacing: -.055em; }
+.service-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin: 15px 0; }
+.service-card { background: white; border: 1px solid var(--edge); border-radius: 18px; padding: 14px; display: grid; grid-template-columns: 64px 1fr; column-gap: 11px; align-content: center; color: var(--espresso); }
+.service-icon { display: grid; place-items: center; grid-row: span 2; width: 64px; height: 64px; max-width: 100%; }
+.menu-art { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 22%; }
+.service-icon .menu-art { mix-blend-mode: multiply; }
+
+.service-card strong { font-size: 15px; align-self: end; }
+.service-card small, .map-title p { color: var(--muted); font-size: 12px; }
+.service-card:hover, .map-open:hover { border-color: #a6896b; background: #fffdf9; }
+.campus-live { display: flex; gap: 16px; flex-wrap: wrap; padding: 14px 0; border-top: 1px solid var(--edge); font-size: 13px; color: var(--muted); }
+.campus-live strong { color: var(--espresso); font-size: 16px; }
+.map-section { background: white; border: 1px solid var(--edge); border-radius: 22px; overflow: hidden; }
+.map-title { padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.map-title p { margin: 3px 0 0; }
+.map-open { padding: 9px 12px; border: 1px solid var(--edge); border-radius: 18px; font-size: 13px; font-weight: 700; color: var(--espresso); }
+.map-preview { display: block; background: #eaf1e8; }
+.map-preview img { display: block; width: 100%; height: 180px; object-fit: contain; }
+.map-credit { display: block; padding: 3px 12px; text-align: right; color: var(--muted); font-size: 10px; }
+main :is(input, select, textarea) { accent-color: #814c29; }
+main :is(article,section).bg-surface, main .border-line.bg-white { box-shadow: 0 2px 9px #38241708; }
+@media (max-width: 900px) {
+  .home-grid { grid-template-columns: 1fr; gap: 14px; }
+  .app-nav { position: fixed; inset: auto 10px max(9px,env(safe-area-inset-bottom)); max-width: 500px; margin-inline: auto;
+    padding: 5px; border-radius: 25px; border: 1px solid #fff4dd70;
+    background: linear-gradient(145deg,rgba(93,65,46,.94),rgba(50,32,20,.94));
+    -webkit-backdrop-filter: blur(20px) saturate(130%); backdrop-filter: blur(20px) saturate(130%);
+    box-shadow: inset 0 1px 1px #fff5df58, 0 5px 20px #43230f42; justify-content: space-around; }
+  .app-nav a { flex: 1; flex-direction: column; justify-content: center; gap: 3px; padding: 4px 1px; min-height: 48px; font-size: 10px; }
+  .app-nav svg { width: 20px; height: 20px; }
+  body { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+  .service-grid { grid-template-columns: repeat(4, 1fr); }
+  .service-card { display: flex; flex-direction: column; gap: 6px; text-align: center; align-items: center; }
+  .service-card strong { align-self: center; }
+}
+@media (max-width: 600px) {
+  .mast-inner, .home-wrap { width: calc(100% - 28px); }
+  .mast-inner { min-height: 58px; }
+  .wordmark { font-size: 22px; }
+  .wordmark img { width: 32px; height: 32px; }
+  .account a { min-height: 40px; }
+  .home-wrap { padding: 14px 0 28px; }
+  .lunch-hero { min-height: 235px; border-radius: 20px; background-position: 55% center; background-image: linear-gradient(90deg,#301c10ee,#39231188 50%,transparent 75%),url('../brand/ayam-geprek.jpg'); }
+  .hero-copy { padding: 20px; }
+  .hero-copy h1 { font-size: clamp(41px,11vw,58px); }
+  .location { margin-bottom: 12px; font-size: 11px; }
+  .hero-detail { font-size: 12px; max-width: 22ch; margin: 11px 0 14px; }
+  .home-grid { margin-top: 22px; }
+  .service-grid { gap: 5px; margin: 12px 0; }
+  .service-card { padding: 10px 2px; border: none; background: transparent; }
+  .service-card strong { font-size: 11px; }
+  .service-card small { display: none; }
+  .campus-live { font-size: 12px; padding: 9px 0; }
+  .map-title { padding: 13px 15px; }
+  .map-preview img { height: auto; }
+}
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.section-heading { display: flex; align-items: center; gap: 14px; }
+.section-heading .service-icon { flex-shrink: 0; width: 50px; height: 50px; }
+.section-heading h1 { font-size: clamp(26px,3vw,38px); font-weight: 800; letter-spacing: -.055em; line-height: 1.15; }
+.section-heading p { font-size: 14px; line-height: 1.5; color: var(--muted); margin-top: 4px; }
+
+body.bg-canvas {
+  background-image: radial-gradient(ellipse at 12% 0%, #ecd8bc80, transparent 60%), linear-gradient(130deg, #fbf7f0, #f2e8dc);
+  background-attachment: fixed;
+}
+.service-card, .map-section, main .bg-surface.border-line, main .bg-white.border-line {
+  background-image: linear-gradient(145deg, #fffdf9ee, #faf2e5dd);
+  box-shadow: inset 0 1px #fff, 0 4px 18px #5433180d;
+}
+.section-heading .service-icon { border-radius: 15px; background: #efdfca; color: #694226; }
+@media (prefers-reduced-transparency: reduce) {
+  .mast::before, .app-nav { background: #402b1d; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
