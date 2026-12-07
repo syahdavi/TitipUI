@@ -3,9 +3,11 @@
 {% import "jastip/_ui.html" as ui with context %}
 {% block title %}Open Jastip · TitipUI{% endblock %}
 {% block content %}
-<header class="flex flex-wrap items-center justify-between gap-4 mb-6">
-  <h1 class="text-3xl font-bold">Open Jastip</h1>
-  <a class="{{ ui.button }}" href="{{ url_for('jastip.new_slot') }}">Buka jadwal</a>
+<header class="section-head mb-6">
+  <div class="section-heading jastip"><span class="service-icon">{{ ikon('jastip') }}</span>
+    <div><h1>Open Jastip</h1><p>Pilih kantin dan tanggal untuk mencari agen yang tersedia.</p></div>
+  </div>
+  <a class="gold-button" href="{{ url_for('jastip.new_slot') }}">Buka jadwal {{ ikon('arrow') }}</a>
 </header>
 <form class="{{ ui.panel }} grid gap-4 items-end sm:grid-cols-2 lg:grid-cols-4" method="get">
   {{ ui.canteen_select(canteens, request.args.get('canteen_id',''), true) }}
