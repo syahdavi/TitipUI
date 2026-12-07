@@ -1,5 +1,6 @@
 """Jadwal agen dan permintaan titip langsung (Mode 2)."""
 import re
+from datetime import date, datetime, timedelta, timezone
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, session, url_for
 
@@ -20,6 +21,22 @@ SLOT_QUERY = """
     FROM open_jastips j JOIN canteens c ON c.id = j.canteen_id
     JOIN users u ON u.id = j.runner_id
 """
+
+
+def today_wib():
+    """Tanggal kampus UI terlepas dari zona waktu server."""
+    return datetime.now(timezone(timedelta(hours=7))).date().isoformat()
+
+
+def schedule_date(value, today):
+    """Terima tanggal kalender hari ini atau sesudahnya dalam format ISO."""
+    try:
+        parsed = date.fromisoformat(value)
+    except ValueError:
+        raise ValueError("Pilih tanggal jadwal yang valid.") from None
+    if parsed.isoformat() != value or value < today:
+        raise ValueError("Pilih tanggal hari ini atau sesudahnya.")
+    return value
 
 
 def number(raw, label, minimum=0):
@@ -62,10 +79,12 @@ def list_agents():
 @login_required
 def new_slot():
     """Validasi jam, kuota dan fee lalu terbitkan jadwal agen."""
+    today = today_wib()
     choices = canteens()
     if request.method == "POST":
         form = request.form
         try:
+            day = schedule_date(form.get("service_date", today), today)
             canteen_id = number(form.get("canteen_id"), "Kantin", 1)
             canteen = next((c for c in choices if c["id"] == canteen_id), None)
             if canteen is None:
@@ -89,15 +108,15 @@ def new_slot():
         else:
             db = get_db()
             db.execute("""
-                INSERT INTO open_jastips (runner_id, canteen_id, available_start, available_end,
+                INSERT INTO open_jastips (runner_id, canteen_id, service_date, available_start, available_end,
                     delivery_area, max_quota, default_fee, is_negotiable, status)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (session["user_id"], canteen_id, start, end, area, quota, fee,
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (session["user_id"], canteen_id, day, start, end, area, quota, fee,
                   int(bool(form.get("is_negotiable"))), SLOT_OPEN))
             db.commit()
             flash("Jadwal jastip diterbitkan.", "success")
-            return redirect(url_for("jastip.list_agents"))
-    return render_template("jastip/new_slot.html", canteens=choices)
+            return redirect(url_for("jastip.list_agents", service_date=day))
+    return render_template("jastip/new_slot.html", canteens=choices, today=today)
 
 
 @jastip_bp.post("/<int:slot_id>/close")
