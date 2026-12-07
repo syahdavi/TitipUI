@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_rute.html" import rute %}
 {% import "jastip/_ui.html" as ui with context %}
 {% block title %}Titip pesanan · TitipUI{% endblock %}
 {% block content %}
@@ -6,15 +7,16 @@
   <a class="underline" href="{{ url_for('jastip.list_agents') }}">Kembali ke Open Jastip</a>
   <h1 class="mt-4 text-3xl font-bold">Titip ke {{ slot.nama }}</h1>
   <p class="my-4">{{ slot.nama_kantin }} · {{ slot.service_date }} · {{ slot.available_start }}–{{ slot.available_end }} · {{ slot.delivery_area }}</p>
-  <form method="post" class="{{ ui.panel }} grid gap-4">
+    <form method="post" class="{{ ui.panel }} grid gap-4">
     <label>Daftar makanan dan jumlah<textarea name="items_desc" class="{{ ui.input }}" required>{{ request.form.get('items_desc','') }}</textarea></label>
     {{ ui.field('notes','Catatan (opsional)', required=false) }}
     {{ ui.field('estimated_price','Estimasi harga makanan (Rp)','number',min_value=1) }}
     <p class="text-sm">Batas COD akunmu {{ cod_limit|rupiah }}.</p>
     <label>Area serah-terima<select class="{{ ui.input }}" name="pickup_location" required>
       <option value="">Pilih area</option>
-      {% for p in places %}<option {% if p == request.form.get('pickup_location') %}selected{% endif %}>{{ p }}</option>{% endfor %}
+      {% for p in places %}<option data-area="{{ p|area_peta }}" {% if p == request.form.get('pickup_location') %}selected{% endif %}>{{ p }}</option>{% endfor %}
     </select></label>
+    {{ rute(slot.canteen_fakultas|area_peta(slot.nama_kantin)) }}
     {{ ui.field('pickup_detail','Detail lokasi serah-terima') }}
     {{ ui.field('pickup_time','Jam serah-terima','time') }}
     {% if slot.is_negotiable %}{{ ui.field('proposed_fee','Usulan fee (Rp)','number',false,slot.default_fee,0) }}
