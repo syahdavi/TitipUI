@@ -60,3 +60,12 @@ def index():
     })
     return render_template("peta.html", canteens=canteens, selected=selected,
                            area=area, embed=embed, search=search)
+
+
+@peta_bp.get("/rute.svg")
+def rute_motor():
+    from services.rute_motor import kampus, preview
+
+    body = render_template("peta_motor.svg", map=kampus(),
+                           **preview(request.args.get("asal"), request.args.get("tujuan")))
+    return body, 200, {"Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=3600"}

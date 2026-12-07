@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="{{ box }}" style="background:#eaf1e8">
+  <title>Peta jalan kampus Universitas Indonesia, Depok</title>
+  <path d="{{ map.water }}" fill="#afd5e5"/>
+  <path d="{{ map.buildings }}" fill="#d4dacf"/>
+  <path d="{{ map.roads }}" fill="none" stroke="#b7c1b1" stroke-width="7"/>
+  <path d="{{ map.roads }}" fill="none" stroke="#fffef7" stroke-width="4"/>
+  {% if route %}<path id="rute-motor" d="{{ route }}" fill="none" stroke="#1764be" stroke-width="{{ 4*scale }}" stroke-linejoin="round" stroke-linecap="round"/>{% endif %}
+  {% for code,x,y in pins %}
+  <g transform="translate({{ x }} {{ y }}) scale({{ scale }})">
+    <circle r="5" fill="{{ '#9c3828' if active and loop.index == 2 else '#125e4a' }}" stroke="white" stroke-width="2"/>
+    <text y="{{ 19 if loop.index == 2 else -9 }}" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="12" fill="#142c34" stroke="#fff" stroke-width="3" paint-order="stroke">{{ code }}</text>
+  </g>
+  {% endfor %}
+</svg>

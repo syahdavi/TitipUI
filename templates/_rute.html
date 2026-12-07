@@ -1,13 +1,17 @@
 {% macro rute(asal='', tujuan='') %}
 <section data-rute data-asal="{{ asal }}" data-tujuan="{{ tujuan }}"
+         data-peta="{{ url_for('peta.rute_motor') }}"
          class="md:col-span-2 rounded-xl border border-line overflow-hidden bg-white">
   <div class="p-4">
-    <h2 class="font-bold">Rute pengantaran</h2>
-    <p data-ringkasan aria-live="polite" class="mt-1 text-sm"></p>
+    <h2 class="font-bold">Rute sepeda motor</h2>
+    <p data-ringkasan aria-live="polite" class="mt-1 text-sm">Pilih kantin dan area serah-terima untuk melihat rute.</p>
   </div>
-  <iframe title="Peta rute pengantaran" class="block w-full h-64 sm:h-80 border-0"
-          referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-  <a data-navigasi class="inline-block p-4 font-semibold underline" target="_blank" rel="noopener">Buka di Google Maps ↗</a>
+  <img src="{{ url_for('peta.rute_motor', asal=asal, tujuan=tujuan) }}" alt="Peta jalan kampus UI Depok"
+       width="600" height="360" style="display:block;width:100%;height:auto;background:#eaf1e8">
+  <div class="flex flex-wrap justify-between items-center gap-2 p-4">
+    <a data-navigasi href="https://www.google.com/maps/search/?api=1&amp;query=Universitas+Indonesia+Depok" class="font-semibold underline" target="_blank" rel="noopener">Buka di Google Maps ↗</a>
+    <a href="https://www.openstreetmap.org/copyright" class="text-xs underline" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+  </div>
 </section>
-<script defer src="{{ url_for('static', filename='js/rute.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/rute.js', v='motor1') }}"></script>
 {% endmacro %}
