@@ -58,8 +58,14 @@ def canteens():
 @jastip_bp.get("/")
 def list_agents():
     """Tampilkan jadwal aktif dan penuh, sesuai kantin dan jam pilihan."""
-    sql = SLOT_QUERY + " WHERE j.status IN (?, ?)"
-    params = [SLOT_OPEN, SLOT_FULL]
+    today = today_wib()
+    try:
+        day = schedule_date(request.args.get("service_date", today), today)
+    except ValueError as err:
+        flash(str(err), "error")
+        return redirect(url_for("jastip.list_agents"))
+    sql = SLOT_QUERY + " WHERE j.status IN (?, ?) AND j.service_date = ?"
+    params = [SLOT_OPEN, SLOT_FULL, day]
     if request.args.get("canteen_id"):
         sql += " AND j.canteen_id = ?"
         params.append(request.args["canteen_id"])
@@ -72,7 +78,7 @@ def list_agents():
     sql += " ORDER BY (j.status = ?) DESC, j.available_start, j.id DESC"
     slots = get_db().execute(sql, [*params, SLOT_OPEN]).fetchall()
     badges = {uid: get_user_stats(uid)["badge"] for uid in {s["runner_id"] for s in slots}}
-    return render_template("jastip/list_agents.html", slots=slots, canteens=canteens(), badges=badges)
+    return render_template("jastip/list_agents.html", slots=slots, canteens=canteens(), badges=badges, day=day, today=today)
 
 
 @jastip_bp.route("/new", methods=["GET", "POST"])
@@ -144,6 +150,9 @@ def order_to_agent(slot_id):
     if slot is None:
         abort(404)
     uid = session["user_id"]
+    if slot["service_date"] < today_wib():
+        flash("Tanggal jadwal ini sudah berlalu.", "error")
+        return redirect(url_for("jastip.list_agents"))
     if slot["runner_id"] == uid or slot["status"] != SLOT_OPEN:
         flash("Pilih jadwal agen lain yang masih tersedia.", "error")
         return redirect(url_for("jastip.list_agents"))
@@ -207,15 +216,15 @@ def approve_order(order_id):
         updated = db.execute("""
             UPDATE open_jastips SET used_quota = used_quota + 1,
                 status = CASE WHEN used_quota + 1 >= max_quota THEN ? ELSE ? END
-            WHERE id = ? AND status = ? AND (max_quota IS NULL OR used_quota < max_quota)
-        """, (SLOT_FULL, SLOT_OPEN, order["jastip_slot_id"], SLOT_OPEN))
+            WHERE id = ? AND status = ? AND service_date >= ? AND (max_quota IS NULL OR used_quota < max_quota)
+        """, (SLOT_FULL, SLOT_OPEN, order["jastip_slot_id"], SLOT_OPEN, today_wib()))
         if updated.rowcount:
             db.execute("UPDATE orders SET agreed_fee = proposed_fee, handshake_pin = ? WHERE id = ?",
                        (generate_pin(), order_id))
             if change_status(order_id, STATUS_DISETUJUI):
                 flash("Pesanan disetujui.", "success")
         else:
-            flash("Kuota jadwalmu sudah penuh atau jadwal sudah ditutup.", "error")
+            flash("Kuota jadwalmu sudah penuh atau jadwal sudah berakhir.", "error")
     return redirect(url_for("orders.detail", order_id=order_id))
 
 
