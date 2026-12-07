@@ -19,9 +19,21 @@ AREA_NAMES = {
     "RIK": "Rumpun Ilmu Kesehatan",
     "FPsi": "Fakultas Psikologi",
     "FIA": "Fakultas Ilmu Administrasi",
+    "FK": "Fakultas Kedokteran",
+    "FKG": "Fakultas Kedokteran Gigi",
+    "FIK": "Fakultas Ilmu Keperawatan",
+    "FF": "Fakultas Farmasi",
     "FKM": "Fakultas Kesehatan Masyarakat",
     "Perpusat": "Perpustakaan Pusat",
 }
+
+
+@peta_bp.app_template_filter("area_peta")
+def area_peta(fakultas, nama=""):
+    """Nama area kampus yang dipakai bersama oleh peta lokasi dan rute."""
+    if nama == "Kantin Fasilkom Lama (BALGEBUN)":
+        return "Gedung Lama Fakultas Ilmu Komputer"
+    return AREA_NAMES.get(fakultas, fakultas)
 
 
 @peta_bp.get("/")
@@ -37,9 +49,7 @@ def index():
     if not canteens:
         return render_template("peta.html", canteens=canteens)
     selected = selected or canteens[0]
-    area = AREA_NAMES.get(selected["fakultas"], selected["fakultas"])
-    if selected["nama_kantin"] == "Kantin Fasilkom Lama (BALGEBUN)":
-        area = "Gedung Lama Fakultas Ilmu Komputer"
+    area = area_peta(selected["fakultas"], selected["nama_kantin"])
     campus = "Universitas Indonesia, Depok"
     embed = "https://maps.google.com/maps?" + urlencode({
         "q": f"{area}, {campus}", "output": "embed", "hl": "id", "z": 16,
