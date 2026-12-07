@@ -4,7 +4,7 @@ import sqlite3
 from flask import Flask, flash, redirect, render_template, request, url_for
 
 from constants import SLOT_OPEN, STATUS_NEGOSIASI, STATUS_TERBUKA
-from database import close_db, get_db
+from database import close_db, get_db, upgrade_slot_dates
 from helpers import current_user
 from routes.auth import auth_bp
 from routes.broadcast import broadcast_bp
@@ -15,6 +15,7 @@ from routes.profile import profile_bp
 
 app = Flask(__name__)
 app.config.from_object("config")
+app.cli.command("upgrade-jadwal")(upgrade_slot_dates)
 
 # Tutup koneksi SQLite otomatis setiap selesai menangani request
 app.teardown_appcontext(close_db)
