@@ -59,7 +59,7 @@ def test_dashboard_butuh_login_dan_kembalikan_json():
         assert api.status_code == 200
         payload = api.get_json()
 
-        assert len(payload["per_kantin"]["labels"]) == 9
+        assert len(payload["per_kantin"]["labels"]) == 14
         assert sum(payload["per_kantin"]["values"]) == 8
         assert payload["per_status"]["total"] == 8
         assert sum(payload["per_status"]["values"]) == 8
