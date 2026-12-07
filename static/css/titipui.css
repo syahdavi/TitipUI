@@ -35,11 +35,11 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 30px; }
 .home-grid h2 { margin: 0; font-size: clamp(23px, 2vw, 29px); font-weight: 800; line-height: 1.2; letter-spacing: -.055em; }
 .service-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin: 15px 0; }
-.service-card { background: white; border: 1px solid var(--edge); border-radius: 18px; padding: 14px; display: grid; grid-template-columns: 42px 1fr; column-gap: 11px; align-content: center; color: var(--plum); }
-.service-icon { display: grid; place-items: center; grid-row: span 2; width: 42px; height: 42px; border-radius: 14px; background: #ffe5a7; color: #795009; }
-.jastip .service-icon { background: #d4ead8; color: #255b44; }
-.pesanan .service-icon { background: #e5dcf7; color: #634982; }
-.dashboard .service-icon { background: #ffddce; color: #92482c; }
+.service-card { background: white; border: 1px solid var(--edge); border-radius: 18px; padding: 14px; display: grid; grid-template-columns: 64px 1fr; column-gap: 11px; align-content: center; color: var(--plum); }
+.service-icon { display: grid; place-items: center; grid-row: span 2; width: 64px; height: 64px; max-width: 100%; }
+.menu-art { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 22%; }
+.service-icon .menu-art { mix-blend-mode: multiply; }
+.app-nav .menu-art, .account .menu-art { width: 27px; height: 27px; flex: none; }
 .service-card strong { font-size: 15px; align-self: end; }
 .service-card small, .map-title p { color: var(--muted); font-size: 12px; }
 .service-card:hover, .map-open:hover { border-color: #978398; background: #fffdf9; }
