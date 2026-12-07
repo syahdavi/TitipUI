@@ -71,7 +71,7 @@ def index():
             (STATUS_TERBUKA, STATUS_NEGOSIASI),
         ).fetchone()[0]
         stats["open_slots"] = db.execute(
-            "SELECT COUNT(*) FROM open_jastips WHERE status = ?",
+            "SELECT COUNT(*) FROM open_jastips WHERE status = ? AND service_date = date('now', '+7 hours')",
             (SLOT_OPEN,),
         ).fetchone()[0]
     except sqlite3.OperationalError:
