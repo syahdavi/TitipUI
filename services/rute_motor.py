@@ -15,9 +15,9 @@ def kampus():
     data = json.loads(Path(__file__).with_name("jalan_ui.json").read_text())
     points = data["points"]
     graph = [[] for _ in points]
-    roads = []
-    for direction, sequence in data["streets"]:
-        roads.append(path_svg(points[i] for i in sequence))
+    roads = [path_svg(points[i] for i in sequence) for _, sequence in data["streets"]]
+    # Segmen di dalam perimeter UI (OpenStreetMap way 401969868).
+    for direction, sequence in data["campus_streets"]:
         for a, b in zip(sequence, sequence[1:]):
             length = dist(points[a], points[b])
             if direction != "-1":
@@ -51,7 +51,7 @@ def shortest_path(graph, start, end):
     return []
 
 
-def preview(asal, tujuan):
+def preview(asal, tujuan, canteens=()):
     area = kampus()
     labels = []
     for name in dict.fromkeys([asal, tujuan]):
@@ -64,10 +64,12 @@ def preview(asal, tujuan):
         route = [area["points"][i] for i in ids]
     pins = [(code, *area["points"][i]) for code, i in labels]
     if not pins:
-        pins = [(code, *area["points"][i]) for code, i in area["areas"].values()
-                if code in {"FT", "FEB", "FISIP", "FH", "Perpusat", "Vokasi", "FKM", "FMIPA"}]
+        for name in canteens:
+            if name in area["areas"]:
+                code, node = area["areas"][name]
+                pins.append((code, *area["points"][node]))
     extent = route or [(x, y) for _, x, y in pins]
-    xs, ys = zip(*extent)
+    xs, ys = zip(*(extent or [(300, 350), (1550, 1650)]))
     width = max(max(xs) - min(xs) + 200, 320)
     height = max(max(ys) - min(ys) + 140, 240)
     box = ((min(xs) + max(xs) - width)/2, (min(ys) + max(ys) - height)/2, width, height)

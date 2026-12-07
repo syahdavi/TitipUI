@@ -8,7 +8,7 @@
   {% for code,x,y in pins %}
   <g transform="translate({{ x }} {{ y }}) scale({{ scale }})">
     <circle r="5" fill="{{ '#9c3828' if active and loop.index == 2 else '#125e4a' }}" stroke="white" stroke-width="2"/>
-    <text y="{{ 19 if loop.index == 2 else -9 }}" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="12" fill="#142c34" stroke="#fff" stroke-width="3" paint-order="stroke">{{ code }}</text>
+    <text y="{{ 19 if (active and loop.index == 2) or (not active and code in ['Fasilkom', 'Fasilkom Lama']) else -9 }}" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="12" fill="#142c34" stroke="#fff" stroke-width="3" paint-order="stroke">{{ code }}</text>
   </g>
   {% endfor %}
 </svg>
