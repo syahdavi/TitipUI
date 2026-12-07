@@ -1,17 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
   <title id="title">TitipUI</title>
-  <desc id="desc">Tangan membawa tudung saji berlipat warna Makara fakultas UI di atas latar kuning emas.</desc>
-  <rect width="96" height="96" rx="26" fill="#ffcd39"/>
-  <!-- Lipatan tudung melebar dari kenop yang sama, seperti rusuk tudung saji. -->
-  <path d="M15 51c3-17 17-29 34-29s30 12 33 29Z" fill="#eb5b18"/>
-  <path d="M15 51c3-17 17-29 34-29-13 4-22 15-25 29Z" fill="#c63048"/>
-  <path d="M36 51c1-14 5-24 13-29-3 7-4 16-3 29Z" fill="#fff"/>
-  <path d="M46 51c-1-13 0-22 3-29 5 7 8 17 9 29Z" fill="#269b68"/>
-  <path d="M58 51c-1-12-4-22-9-29 12 8 17 17 21 29Z" fill="#7aceec"/>
-  <path d="M70 51c-4-12-9-21-21-29 15 4 24 15 28 29Z" fill="#2858b3"/>
-  <path d="M77 51c-4-14-13-25-28-29 17 0 30 12 33 29Z" fill="#834596"/>
-  <circle cx="49" cy="17" r="4.5" fill="#231d24"/>
-  <path d="M12 54h72l-5 6H18Z" fill="#777781"/>
-  <path d="M12 54h72" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
-  <path d="m12 73 12-8c4-2.5 7-3 12-1l9 3h13a3 3 0 0 1 0 6H43v2.8h15c3 0 5.4-1.5 6.8-3.8l10-7c4-2.8 7.6 1.7 4.2 5L63 83c-2 1.7-4.6 2.4-7.5 2.2L31 82.6l-7.8 4.2Z" fill="#231d24"/>
+  <desc id="desc">Tangan dengan lengan jaket kuning bertuliskan UI mengulurkan nasi bungkus.</desc>
+  <!-- Nasi bungkus dengan lipatan kertas dan pita pengikat. -->
+  <g stroke="#30202e" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#e9ac67" d="m29 43 12-28 29-5 17 30-25 12z"/>
+    <path fill="#c88650" d="m70 10-7 25 24 5z"/>
+    <path fill="none" d="m41 15 12 13"/>
+    <path fill="#503040" stroke="none" d="m52 13 7-1 8 37-7 3z"/>
+    <!-- Telapak dan jari terbuka ke arah penerima. -->
+    <path fill="#d98657" d="m23 59 13-9q5-4 11-2l12 4 9-1q6-1 7 3l9-8q4-4 7-1 3 3-1 7L74 68q-3 3-8 4l-17 3-12 8z"/>
+    <path fill="none" d="m52 60 16-2q5-1 7-4"/>
+    <!-- Manset jaket, dengan monogram digambar sebagai garis vektor. -->
+    <path fill="#ffcb35" d="m4 65 21-14q2-1 4 1l17 26q2 3-1 5L23 94q-3 1-5-2L3 70q-2-3 1-5z"/>
+    <g transform="rotate(-33 25 72)" fill="none" stroke-width="4.4">
+      <path d="M16 66v9a4.5 4.5 0 0 0 9 0v-9m7 0v13"/>
+    </g>
+  </g>
 </svg>
