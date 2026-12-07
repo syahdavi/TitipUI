@@ -4,7 +4,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>{% block title %}TitipUI — Jastip Antar-Kantin UI{% endblock %}</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
@@ -13,23 +13,23 @@
         extend: {
           colors: {
             navy: {
-              DEFAULT: '#322238',
-              light: '#49334a',
-              border: '#624a61',
+              DEFAULT: '#382417',
+              light: '#573925',
+              border: '#78563e',
             },
             makara: {
-              DEFAULT: '#ffcf67',
-              hover: '#ffbc46',
-              soft: '#FEF9C3',
+              DEFAULT: '#ffce83',
+              hover: '#ffc06c',
+              soft: '#fff0d7',
             },
-            canvas: '#faf8f5',
-            surface: '#FFFFFF',
+            canvas: '#f7f1e9',
+            surface: '#fffcf8',
             ink: {
-              DEFAULT: '#322238',
-              muted: '#475569',
-              subtle: '#64748B',
+              DEFAULT: '#382417',
+              muted: '#66503e',
+              subtle: '#78624e',
             },
-            line: '#e6dfda',
+            line: '#decfbd',
             success: '#16A34A',
           },
           fontFamily: {
@@ -71,7 +71,7 @@
     }
   </style>
   <link rel="icon" href="{{ url_for('static', filename='brand/titipui.svg', v='makara-jakun') }}" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/titipui.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/titipui.css', v='kopi') }}">
 </head>
 <body class="bg-canvas text-ink font-body antialiased">
   <div class="min-h-screen flex flex-col">
