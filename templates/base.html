@@ -70,7 +70,7 @@
       vertical-align: middle;
     }
   </style>
-  <link rel="icon" href="{{ url_for('static', filename='brand/titipui-tab.png') }}" type="image/png" sizes="32x32">
+  <link rel="icon" href="{{ url_for('static', filename='brand/titipui-tab.png', v='jakun') }}" type="image/png" sizes="32x32">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/titipui.css') }}">
 </head>
 <body class="bg-canvas text-ink font-body antialiased">
@@ -78,7 +78,7 @@
 
     <header class="mast">
       <div class="mast-inner">
-        <a class="wordmark" href="{{ url_for('index') }}"><img width="38" height="38" alt="" src="{{ url_for('static', filename='brand/titipui-header.png') }}">Titip<span>UI</span></a>
+        <a class="wordmark" href="{{ url_for('index') }}"><img width="38" height="38" alt="" src="{{ url_for('static', filename='brand/titipui-header.png', v='jakun') }}">Titip<span>UI</span></a>
         <nav class="app-nav" aria-label="Menu utama">
           {% for key,label,endpoint in menus %}
           <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint or (request.blueprint and request.blueprint == endpoint.split('.')[0]) %}aria-current="page"{% endif %}>
