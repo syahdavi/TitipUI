@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_rute.html" import peta_filter %}
 {% import "jastip/_ui.html" as ui with context %}
 {% block title %}Open Jastip · TitipUI{% endblock %}
 {% block content %}
@@ -12,7 +13,8 @@
   <label>Jam aktif<input class="{{ ui.input }}" type="time" name="jam" value="{{ request.args.get('jam','') }}"></label>
   <label class="pb-2"><input type="checkbox" name="hanya_tersedia" {% if request.args.get('hanya_tersedia') %}checked{% endif %}> Hanya yang tersedia</label>
   <button class="{{ ui.secondary }}">Terapkan filter</button>
-</form>
+  {{ peta_filter(canteens, request.args.get('canteen_id','')) }}
+  </form>
 <div class="grid gap-4 mt-5 md:grid-cols-2">
   {% for slot in slots %}
     <article class="{{ ui.panel }} space-y-3">
@@ -21,7 +23,7 @@
           <a class="underline" href="{{ url_for('profile.view_profile', user_id=slot.runner_id) }}">{{ slot.nama }}</a> · {{ slot.fakultas }}</div>
         <span class="text-sm">{{ badges[slot.runner_id] }}</span>
       </div>
-      <p><strong>{{ slot.service_date }} · {{ slot.available_start }}–{{ slot.available_end }}</strong> · Antar ke {{ slot.delivery_area }}</p>
+    <p><strong>{{ slot.service_date }} · {{ slot.available_start }}–{{ slot.available_end }}</strong> · Antar ke {{ slot.delivery_area }}</p>
       <p>{{ slot.default_fee|rupiah }} · {{ 'Bisa nego' if slot.is_negotiable else 'Tarif tetap' }}</p>
       <p class="text-sm font-medium text-slate-600">{% if slot.max_quota is none %}Tanpa batas{% else %}Sisa kuota: {{ slot.max_quota - slot.used_quota }}/{{ slot.max_quota }}{% endif %}</p>
       {% if slot.status == 'full' %}<span class="inline-block rounded bg-slate-100 px-3 py-1">Penuh</span>{% endif %}

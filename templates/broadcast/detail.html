@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_rute.html" import rute %}
 
 {% block title %}Pesanan #{{ order["id"] }} — Menu Siaran TitipUI{% endblock %}
 
@@ -73,6 +74,7 @@
         </div>
       </div>
 
+    {{ rute(order.canteen_fakultas|area_peta(order.nama_kantin), order.pickup_location|area_peta) }}
       <!-- Harga & Fee -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="rounded-xl border border-line p-4">

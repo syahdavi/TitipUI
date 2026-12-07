@@ -13,7 +13,7 @@
     <select name="canteen_id" class="{{ input }}" {% if not optional %}required{% endif %}>
       <option value="">{{ 'Semua kantin' if optional else 'Pilih kantin' }}</option>
       {% for c in canteens %}
-        <option value="{{ c.id }}" {% if c.id|string == selected %}selected{% endif %}>{{ c.nama_kantin }}</option>
+        <option data-area="{{ c.fakultas|area_peta(c.nama_kantin) }}" value="{{ c.id }}" {% if c.id|string == selected %}selected{% endif %}>{{ c.nama_kantin }}</option>
       {% endfor %}
     </select>
   </label>

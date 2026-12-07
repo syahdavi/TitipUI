@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% import "jastip/_ui.html" as ui with context %}
+{% block title %}Peta Kantin · TitipUI{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto">
+  <h1 class="text-3xl font-bold mb-5">Peta kantin UI</h1>
+  {% if canteens %}
+    <form class="flex flex-wrap items-end gap-3 mb-5" method="get">
+      <label class="grow">Pilih kantin atau area
+        <select class="{{ ui.input }}" name="kantin">
+          {% for c in canteens %}
+            <option value="{{ c.id }}" {% if selected.id == c.id %}selected{% endif %}>{{ c.nama_kantin }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="{{ ui.button }}">Tampilkan peta</button>
+    </form>
+    <section class="rounded-2xl border border-line bg-white overflow-hidden">
+      <div class="p-5">
+        <h2 class="text-xl font-bold">{{ selected.nama_kantin }}</h2>
+        <p class="mt-1">Jam buka {{ selected.jam_buka }} WIB</p>
+        <p class="mt-2 text-sm text-slate-600">Peta menunjukkan area {{ area }}. Titik persis kantin belum diverifikasi.</p>
+      </div>
+      <iframe src="{{ embed }}" title="Peta area {{ area }}" class="block w-full h-80 sm:h-96 border-0" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <div class="p-4"><a class="{{ ui.secondary }}" href="{{ search }}" target="_blank" rel="noopener noreferrer">Cari lokasi di Google Maps ↗</a></div>
+    </section>
+  {% else %}<p>Belum ada kantin terdaftar.</p>{% endif %}
+</div>
+{% endblock %}

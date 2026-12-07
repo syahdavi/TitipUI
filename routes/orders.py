@@ -67,7 +67,7 @@ def detail(order_id):
     """Tampilkan kontak dan PIN sesuai identitas pengguna serta status pesanan."""
     db = get_db()
     row = db.execute("""
-        SELECT o.*, j.service_date, c.nama_kantin, p.nama AS penitip, p.no_wa AS wa_penitip,
+        SELECT o.*, j.service_date, c.fakultas AS canteen_fakultas, c.nama_kantin, p.nama AS penitip, p.no_wa AS wa_penitip,
                a.nama AS agen, a.no_wa AS wa_agen
         FROM orders o JOIN canteens c ON c.id = o.canteen_id
         LEFT JOIN open_jastips j ON j.id = o.jastip_slot_id
