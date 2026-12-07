@@ -35,7 +35,7 @@ def number(raw, label, minimum=0):
 
 def canteens():
     """Ambil pilihan kantin untuk filter dan formulir."""
-    return get_db().execute("SELECT id, nama_kantin FROM canteens ORDER BY nama_kantin").fetchall()
+    return get_db().execute("SELECT id, nama_kantin, jam_buka FROM canteens ORDER BY nama_kantin").fetchall()
 
 
 @jastip_bp.get("/")
@@ -67,11 +67,18 @@ def new_slot():
         form = request.form
         try:
             canteen_id = number(form.get("canteen_id"), "Kantin", 1)
-            if canteen_id not in {c["id"] for c in choices}:
+            canteen = next((c for c in choices if c["id"] == canteen_id), None)
+            if canteen is None:
                 raise ValueError("Pilih kantin yang tersedia.")
             start, end = form.get("available_start", ""), form.get("available_end", "")
             if not TIME.fullmatch(start) or not TIME.fullmatch(end) or start >= end:
                 raise ValueError("Jam selesai harus setelah jam mulai pada hari yang sama.")
+            hours = (canteen["jam_buka"] or "").split("-")
+            if len(hours) != 2:
+                raise ValueError("Jam buka kantin ini belum tersedia.")
+            opening, closing = (hour.strip() for hour in hours)
+            if start < opening or end > closing:
+                raise ValueError(f"Jadwal harus dalam jam buka kantin, {opening}–{closing} WIB.")
             area = form.get("delivery_area", "").strip()
             if not area:
                 raise ValueError("Isi area antar.")
