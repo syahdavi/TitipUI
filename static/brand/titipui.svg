@@ -1,6 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <rect width="48" height="48" rx="14" fill="#ffcf67"/>
-  <path d="M15 22v-4a9 9 0 0 1 18 0v4" fill="none" stroke="#322238" stroke-width="4"/>
-  <path d="M7 22h34c-1 10-7 16-17 16S8 32 7 22Z" fill="#322238"/>
-  <path d="M13 26h12" fill="none" stroke="#ffcf67" stroke-width="3" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">TitipUI — tangan mengantar makanan</title>
+  <rect width="64" height="64" rx="18" fill="#ffcf67"/>
+  <!-- Tudung saji dan kenopnya menjadi satu siluet ketika diperkecil. -->
+  <g fill="#38243d">
+    <circle cx="35" cy="14" r="3.6"/>
+    <path d="M17 33a18 18 0 0 1 36 0z"/>
+    <rect x="13" y="35" width="44" height="4.5" rx="2.25"/>
+    <path d="m7 48 9-6c2-1.4 4.6-1.7 7-.9l7 2.4h8a2.6 2.6 0 0 1 0 5.2h-9l-.1 1.9h9.2c2 0 3.8-1 4.8-2.7l7-4.8c3.3-2.2 6.2 1.4 3.6 4L43 56a7 7 0 0 1-4.7 1.7L21 55.8l-6 3z"/>
+  </g>
+  <path d="M25 26q2-4 6-5" fill="none" stroke="#ffcf67" stroke-width="3.1" stroke-linecap="round"/>
 </svg>
