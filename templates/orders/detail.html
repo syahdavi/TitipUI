@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_rute.html" import rute %}
 {% import "jastip/_ui.html" as ui with context %}
 {% block title %}Pesanan #{{ order.id }} · TitipUI{% endblock %}
 {% block content %}
@@ -24,6 +25,7 @@
       <p>{{ 'Usulan fee' if order.agreed_fee is none else 'Fee disepakati' }}:
         {{ (order.proposed_fee if order.agreed_fee is none else order.agreed_fee)|rupiah }}</p>
     </section>
+    {{ rute(order.canteen_fakultas|area_peta(order.nama_kantin), order.pickup_location|area_peta) }}
     {% if order.actual_price is not none %}
       <section class="{{ ui.panel }} space-y-2">
         <h2 class="text-xl font-bold">Rincian pembayaran COD</h2>

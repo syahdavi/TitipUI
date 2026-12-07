@@ -17,7 +17,7 @@ from services.trust import get_user_stats
 jastip_bp = Blueprint("jastip", __name__, url_prefix="/jastip")
 TIME = re.compile(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]")
 SLOT_QUERY = """
-    SELECT j.*, c.nama_kantin, u.nama, u.fakultas
+    SELECT j.*, c.fakultas AS canteen_fakultas, c.nama_kantin, u.nama, u.fakultas
     FROM open_jastips j JOIN canteens c ON c.id = j.canteen_id
     JOIN users u ON u.id = j.runner_id
 """
