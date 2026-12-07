@@ -95,7 +95,6 @@
              class="text-label-md transition-colors whitespace-nowrap {% if request.endpoint and request.endpoint.startswith('orders.') %}text-makara{% else %}text-slate-200 hover:text-makara{% endif %}">
             Pesanan Saya
           </a>
-          <a href="{{ url_for('peta.index') }}" class="text-label-md whitespace-nowrap {{ 'text-makara' if request.endpoint == 'peta.index' else 'text-slate-200 hover:text-makara' }}">Peta Kantin</a>
           <a href="{{ url_for('dashboard.index') }}"
              class="text-label-md transition-colors whitespace-nowrap {% if request.endpoint and request.endpoint.startswith('dashboard.') %}text-makara{% else %}text-slate-200 hover:text-makara{% endif %}">
             Dashboard

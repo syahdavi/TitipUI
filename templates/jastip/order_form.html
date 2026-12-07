@@ -7,7 +7,6 @@
   <a class="underline" href="{{ url_for('jastip.list_agents') }}">Kembali ke Open Jastip</a>
   <h1 class="mt-4 text-3xl font-bold">Titip ke {{ slot.nama }}</h1>
   <p class="my-4">{{ slot.nama_kantin }} · {{ slot.service_date }} · {{ slot.available_start }}–{{ slot.available_end }} · {{ slot.delivery_area }}</p>
-  <a class="inline-block text-sm underline mb-2" href="{{ url_for('peta.index', kantin=slot.canteen_id) }}" target="_blank" rel="noopener">Lihat peta kantin ↗</a>
     <form method="post" class="{{ ui.panel }} grid gap-4">
     <label>Daftar makanan dan jumlah<textarea name="items_desc" class="{{ ui.input }}" required>{{ request.form.get('items_desc','') }}</textarea></label>
     {{ ui.field('notes','Catatan (opsional)', required=false) }}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_rute.html" import peta_filter %}
 
 {% block title %}Menu Siaran (Request Titip) — TitipUI{% endblock %}
 
@@ -44,7 +45,7 @@
                 class="w-full rounded-xl border-line bg-canvas px-3.5 py-2.5 text-body-md text-navy focus:border-navy focus:ring-navy">
           <option value="">Semua Kantin UI</option>
           {% for c in canteens %}
-            <option value="{{ c['id'] }}" {% if filters['canteen_id'] == c['id']|string %}selected{% endif %}>
+            <option data-area="{{ c.fakultas|area_peta(c.nama_kantin) }}" value="{{ c['id'] }}" {% if filters['canteen_id'] == c['id']|string %}selected{% endif %}>
               {{ c["nama_kantin"] }}
             </option>
           {% endfor %}
@@ -104,7 +105,8 @@
           </a>
         {% endif %}
       </div>
-    </form>
+      {{ peta_filter(canteens, filters['canteen_id']) }}
+  </form>
   </section>
 
   <!-- Ringkasan Hasil -->
