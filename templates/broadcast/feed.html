@@ -6,23 +6,13 @@
 {% block content %}
 <div class="flex flex-col gap-8">
 
-  <!-- Header Halaman -->
-  <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-    <div>
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-navy text-makara font-mono text-label-sm mb-2">
-        MODE 1 &middot; SIARAN
-      </div>
-      <h1 class="font-headline text-headline-lg text-navy">Menu Siaran (Request Titip)</h1>
-      <p class="text-body-md text-ink-muted mt-1">
-        Ambil pesanan teman sekampus yang searah dengan jadwalmu, atau siarkan pesanan titipmu sendiri.
-      </p>
+  <header class="section-head">
+    <div class="section-heading siaran">
+      <span class="service-icon">{{ ikon('siaran') }}</span>
+      <div><h1>Siaran</h1><p>Ambil titipan yang searah atau buat pesananmu sendiri.</p></div>
     </div>
-    <a href="{{ url_for('broadcast.new_order') }}"
-       class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-makara hover:bg-makara-hover text-navy font-headline text-label-md font-bold transition-colors whitespace-nowrap shrink-0 shadow-sm">
-      <span class="material-symbols-outlined text-xl">add_circle</span>
-      <span>Buat Pesanan Titip</span>
-    </a>
-  </div>
+    <a class="gold-button" href="{{ url_for('broadcast.new_order') }}">Buat titipan {{ ikon('arrow') }}</a>
+  </header>
 
   <!-- Bar Pencarian & Filter (GET Query String) -->
   <section class="bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-sm">
