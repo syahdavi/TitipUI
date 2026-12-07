@@ -21,7 +21,7 @@
       ('pesanan','Pesanan saya','Pantau titipanmu','orders.my_orders'),
       ('dashboard','Dashboard','Lihat ringkasan aktivitas','dashboard.index')] %}
       <a class="service-card {{ key }}" href="{{ url_for(endpoint) }}">
-        <span class="service-icon">{{ ikon(key) }}</span>
+        <span class="service-icon"><img class="menu-art" width="64" height="64" alt="" src="{{ url_for('static', filename='brand/menu/' ~ key ~ '.jpg') }}"></span>
         <strong>{{ title }}</strong><small>{{ subtitle }}</small>
       </a>
     {% endfor %}

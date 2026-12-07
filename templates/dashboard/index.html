@@ -141,7 +141,7 @@
 {% block scripts %}
 <script>
   const DATA_URL = "{{ url_for('dashboard.data') }}";
-  const BAR_PALETTE = ['#0F172A', '#FACC15', '#1E293B', '#334155', '#475569', '#64748B', '#94A3B8', '#CBD5E1', '#E2E8F0'];
+  const BAR_PALETTE = ['#382417', '#db964a', '#58321d', '#845033', '#66503e', '#78624e', '#b7875c', '#d7b595', '#e5d6c6'];
 
   let kantinChart = null;
   let statusChart = null;
@@ -187,7 +187,7 @@
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: '#0F172A',
+            backgroundColor: '#382417',
             titleFont: { family: '"Plus Jakarta Sans", sans-serif', weight: '700' },
             bodyFont: { family: '"JetBrains Mono", monospace' },
             callbacks: {
@@ -202,17 +202,17 @@
         scales: {
           x: {
             grid: { display: false },
-            ticks: { color: '#475569', font: { family: '"Plus Jakarta Sans", sans-serif', weight: '600', size: 11 } },
+            ticks: { color: '#66503e', font: { family: '"Plus Jakarta Sans", sans-serif', weight: '600', size: 11 } },
           },
           y: {
             beginAtZero: true,
             suggestedMax: Math.max(maxVal + 1, 3),
-            grid: { color: '#E2E8F0' },
+            grid: { color: '#e5d6c6' },
             border: { display: false, dash: [4, 4] },
             ticks: {
               stepSize: 1,
               precision: 0,
-              color: '#64748B',
+              color: '#78624e',
               font: { family: '"JetBrains Mono", monospace', size: 11 },
             },
           },
@@ -246,7 +246,7 @@
         datasets: [{
           data: perStatus.values,
           backgroundColor: perStatus.colors,
-          borderColor: '#FFFFFF',
+          borderColor: '#fffcf8',
           borderWidth: 2,
           hoverOffset: 4,
         }],
@@ -258,7 +258,7 @@
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: '#0F172A',
+            backgroundColor: '#382417',
             callbacks: {
               label: (item) => {
                 const pct = Math.round((item.raw / perStatus.total) * 100);
@@ -309,13 +309,13 @@
         datasets: [{
           label: 'Jumlah Pesanan',
           data: perJam.values,
-          borderColor: '#0F172A',
+          borderColor: '#382417',
           borderWidth: 3,
           backgroundColor: 'rgba(254, 249, 195, 0.7)',
           fill: true,
           tension: 0.28,
-          pointBackgroundColor: perJam.values.map((v) => (isPeak(v) ? '#FACC15' : '#0F172A')),
-          pointBorderColor: perJam.values.map((v) => (isPeak(v) ? '#0F172A' : '#FFFFFF')),
+          pointBackgroundColor: perJam.values.map((v) => (isPeak(v) ? '#db964a' : '#382417')),
+          pointBorderColor: perJam.values.map((v) => (isPeak(v) ? '#382417' : '#fffcf8')),
           pointBorderWidth: perJam.values.map((v) => (isPeak(v) ? 2.5 : 2)),
           pointRadius: perJam.values.map((v) => (isPeak(v) ? 7 : 4.5)),
           pointHoverRadius: 8,
@@ -327,7 +327,7 @@
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: '#0F172A',
+            backgroundColor: '#382417',
             bodyFont: { family: '"JetBrains Mono", monospace' },
             callbacks: {
               label: (item) => ` ${item.raw} pesanan`,
@@ -338,19 +338,19 @@
           x: {
             grid: { display: false },
             ticks: {
-              color: '#475569',
+              color: '#66503e',
               font: { family: '"JetBrains Mono", monospace', size: 11 },
             },
           },
           y: {
             beginAtZero: true,
             suggestedMax: Math.max(perJam.peak_count + 1, 3),
-            grid: { color: '#E2E8F0' },
+            grid: { color: '#e5d6c6' },
             border: { display: false },
             ticks: {
               stepSize: 1,
               precision: 0,
-              color: '#64748B',
+              color: '#78624e',
               font: { family: '"JetBrains Mono", monospace', size: 11 },
             },
           },
