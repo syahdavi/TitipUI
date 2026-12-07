@@ -146,3 +146,46 @@ def test_foto_tepat_dua_mib(users):
     photo = b"\xff\xd8\xff" + bytes(MAX_FILE_BYTES - 3)
     runner.post("/orders/5/ready", data={"actual_price": 24000, "receipt": (BytesIO(photo), "a.jpg")})
     assert row("SELECT status FROM orders WHERE id=5")[0] == "siap_diantar"
+
+
+@pytest.mark.parametrize("start,end,valid", [
+    ("06:59", "08:00", False),
+    ("07:00", "19:00", True),
+    ("18:00", "19:01", False),
+])
+def test_jam_buka_kantin(users, start, end, valid):
+    _, runner, _ = users
+    before = row("SELECT COUNT(*) FROM open_jastips")[0]
+    response = slot(runner, available_start=start, available_end=end)
+    assert response.status_code == (302 if valid else 200)
+    assert row("SELECT COUNT(*) FROM open_jastips")[0] == before + int(valid)
+
+
+def test_jadwal_besok_tidak_muncul_hari_ini(users, monkeypatch):
+    buyer, runner, _ = users
+    monkeypatch.setattr("routes.jastip.today_wib", lambda: "2026-12-07")
+    response = slot(runner, service_date="2026-12-08")
+    assert response.location.endswith("service_date=2026-12-08")
+    sid = row("SELECT MAX(id) FROM open_jastips")[0]
+    link = f"/jastip/{sid}/order"
+    assert link not in buyer.get("/jastip/").text
+    assert link in buyer.get(response.location).text
+    oid = int(order(buyer, sid).location.rsplit("/", 1)[1])
+    assert "2026-12-08" in buyer.get(f"/orders/{oid}").text
+    monkeypatch.setattr("routes.jastip.today_wib", lambda: "2026-12-09")
+    assert link not in buyer.get("/jastip/").text
+    before = row("SELECT COUNT(*) FROM orders")[0]
+    order(buyer, sid)
+    runner.post(f"/jastip/orders/{oid}/approve")
+    assert row("SELECT COUNT(*) FROM orders")[0] == before
+    assert row("SELECT used_quota FROM open_jastips WHERE id=?", sid)[0] == 0
+    assert row("SELECT status FROM orders WHERE id=?", oid)[0] == "negosiasi"
+
+
+@pytest.mark.parametrize("value", ["2026-12-06", "2026-02-30", "", "20261208"])
+def test_tanggal_tidak_valid(users, monkeypatch, value):
+    _, runner, _ = users
+    monkeypatch.setattr("routes.jastip.today_wib", lambda: "2026-12-07")
+    before = row("SELECT COUNT(*) FROM open_jastips")[0]
+    assert slot(runner, service_date=value).status_code == 200
+    assert row("SELECT COUNT(*) FROM open_jastips")[0] == before

@@ -47,11 +47,12 @@ def my_orders():
     uid = session["user_id"]
     tab = "agen" if request.args.get("tab") == "agen" else "penitip"
     rows = get_db().execute("""
-        SELECT o.id, requester_id, runner_id, source_type, status, items_desc,
+        SELECT o.id, o.requester_id, o.runner_id, source_type, o.status, items_desc, j.service_date,
                pickup_time, pickup_location, c.nama_kantin
         FROM orders o JOIN canteens c ON c.id = o.canteen_id
-        WHERE requester_id = ? OR runner_id = ?
-        ORDER BY (status IN (?, ?)), o.created_at DESC, o.id DESC
+        LEFT JOIN open_jastips j ON j.id = o.jastip_slot_id
+        WHERE o.requester_id = ? OR o.runner_id = ?
+        ORDER BY (o.status IN (?, ?)), o.created_at DESC, o.id DESC
     """, (uid, uid, *FINAL_STATES)).fetchall()
     by_role = {"agen": [r for r in rows if r["runner_id"] == uid],
                "penitip": [r for r in rows if r["requester_id"] == uid]}
@@ -66,9 +67,10 @@ def detail(order_id):
     """Tampilkan kontak dan PIN sesuai identitas pengguna serta status pesanan."""
     db = get_db()
     row = db.execute("""
-        SELECT o.*, c.nama_kantin, p.nama AS penitip, p.no_wa AS wa_penitip,
+        SELECT o.*, j.service_date, c.nama_kantin, p.nama AS penitip, p.no_wa AS wa_penitip,
                a.nama AS agen, a.no_wa AS wa_agen
         FROM orders o JOIN canteens c ON c.id = o.canteen_id
+        LEFT JOIN open_jastips j ON j.id = o.jastip_slot_id
         JOIN users p ON p.id = o.requester_id LEFT JOIN users a ON a.id = o.runner_id
         WHERE o.id = ?
     """, (order_id,)).fetchone()
