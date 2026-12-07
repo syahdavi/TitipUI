@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_rute.html" import rute %}
 
 {% block title %}Buat Pesanan Titip — TitipUI{% endblock %}
 
@@ -70,7 +71,7 @@
               class="w-full rounded-xl border-line bg-canvas px-4 py-3 text-body-md text-navy focus:border-navy focus:ring-navy">
         <option value="" disabled {% if not form_data.get('canteen_id') %}selected{% endif %}>Pilih kantin di dalam kampus UI</option>
         {% for c in canteens %}
-          <option value="{{ c['id'] }}" {% if form_data.get('canteen_id') == c['id']|string %}selected{% endif %}>
+          <option data-area="{{ c.fakultas|area_peta(c.nama_kantin) }}" value="{{ c['id'] }}" {% if form_data.get('canteen_id') == c['id']|string %}selected{% endif %}>
             {{ c["nama_kantin"] }}{% if c["jam_buka"] %} ({{ c["jam_buka"] }}){% endif %}
           </option>
         {% endfor %}
@@ -103,7 +104,7 @@
               class="w-full rounded-xl border-line bg-canvas px-4 py-3 text-body-md text-navy focus:border-navy focus:ring-navy">
         <option value="" disabled {% if not form_data.get('pickup_location') %}selected{% endif %}>Pilih fakultas / area</option>
         {% for fak in fakultas_list %}
-          <option value="{{ fak }}" {% if form_data.get('pickup_location') == fak %}selected{% endif %}>{{ fak }}</option>
+          <option data-area="{{ fak|area_peta }}" value="{{ fak }}" {% if form_data.get('pickup_location') == fak %}selected{% endif %}>{{ fak }}</option>
         {% endfor %}
       </select>
     </div>
@@ -119,6 +120,7 @@
              class="w-full rounded-xl border-line bg-canvas px-4 py-3 text-body-md text-navy placeholder:text-ink-subtle focus:border-navy focus:ring-navy">
     </div>
 
+    {{ rute() }}
     <!-- Estimasi harga -->
     <div class="flex flex-col gap-1.5">
       <label for="ord-price" class="text-label-md text-navy">Estimasi Harga Belanja (Rp)</label>

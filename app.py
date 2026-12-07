@@ -8,6 +8,7 @@ from database import close_db, get_db, upgrade_slot_dates
 from helpers import current_user
 from routes.auth import auth_bp
 from routes.broadcast import broadcast_bp
+from routes.peta import peta_bp
 from routes.dashboard import dashboard_bp
 from routes.jastip import jastip_bp
 from routes.orders import orders_bp
@@ -24,6 +25,7 @@ app.teardown_appcontext(close_db)
 app.register_blueprint(auth_bp)
 app.register_blueprint(profile_bp)
 app.register_blueprint(dashboard_bp)
+app.register_blueprint(peta_bp)
 app.register_blueprint(broadcast_bp)
 app.register_blueprint(jastip_bp)
 app.register_blueprint(orders_bp)
