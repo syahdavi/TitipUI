@@ -146,3 +146,16 @@ def test_foto_tepat_dua_mib(users):
     photo = b"\xff\xd8\xff" + bytes(MAX_FILE_BYTES - 3)
     runner.post("/orders/5/ready", data={"actual_price": 24000, "receipt": (BytesIO(photo), "a.jpg")})
     assert row("SELECT status FROM orders WHERE id=5")[0] == "siap_diantar"
+
+
+@pytest.mark.parametrize("start,end,valid", [
+    ("06:59", "08:00", False),
+    ("07:00", "19:00", True),
+    ("18:00", "19:01", False),
+])
+def test_jam_buka_kantin(users, start, end, valid):
+    _, runner, _ = users
+    before = row("SELECT COUNT(*) FROM open_jastips")[0]
+    response = slot(runner, available_start=start, available_end=end)
+    assert response.status_code == (302 if valid else 200)
+    assert row("SELECT COUNT(*) FROM open_jastips")[0] == before + int(valid)
