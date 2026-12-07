@@ -5,6 +5,7 @@
   const kantin = form?.elements.namedItem('canteen_id');
   const lokasi = form?.elements.namedItem('pickup_location');
   const image = panel.querySelector('img');
+  const koordinat = JSON.parse(panel.dataset.koordinat);
   const campus = 'Universitas Indonesia, Depok';
 
   function tampilkan() {
@@ -13,13 +14,13 @@
     const tujuan = lokasi?.selectedOptions[0]?.dataset.area || panel.dataset.tujuan;
     const lengkap = Boolean(asal && tujuan);
     const adaRute = lengkap && asal !== tujuan;
-    const origin = asal ? asal + ', ' + campus : campus;
-    const destination = tujuan + ', ' + campus;
+    const origin = koordinat[asal] || (asal ? asal + ', ' + campus : campus);
+    const destination = koordinat[tujuan] || tujuan + ', ' + campus;
     const map = new URL(panel.dataset.peta, window.location.origin);
-    map.search = new URLSearchParams({asal, tujuan});
+    map.search = new URLSearchParams({asal, tujuan, v: '3'});
     const link = new URL(!adaRute ? 'https://www.google.com/maps/search/' : 'https://www.google.com/maps/dir/');
     link.search = new URLSearchParams(!adaRute
-      ? {api: 1, query: pilihan?.value ? pilihan.textContent.trim() + ', ' + campus : origin}
+      ? {api: 1, query: koordinat[asal] || (pilihan?.value ? pilihan.textContent.trim() + ', ' + campus : origin)}
       : {api: 1, origin, destination, travelmode: 'two-wheeler'});
     const ringkasan = panel.querySelector('[data-ringkasan]');
     if (panel.hasAttribute('data-filter-kantin')) {

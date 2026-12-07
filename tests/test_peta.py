@@ -53,3 +53,29 @@ def test_rute_motor_fisip_fh():
         image = client.get("/peta/rute.svg", query_string={"asal": origin, "tujuan": destination})
         assert image.status_code == 200
         assert ('id="rute-motor"' in image.text) == expected
+
+
+def test_peta_ringkasan_memuat_semua_kantin(tmp_path, monkeypatch):
+    from xml.etree import ElementTree
+
+    monkeypatch.setitem(app.config, "DATABASE", str(tmp_path / "kantin.db"))
+    with app.app_context():
+        seed_all()
+    svg = ElementTree.fromstring(app.test_client().get("/peta/rute.svg").data)
+    labels = [node.text for node in svg.findall(".//{*}text")]
+    assert len(labels) == len(set(labels)) == 14
+    assert {"FIA", "Vokasi", "Fasilkom", "Fasilkom Lama"} <= set(labels)
+
+
+def test_rute_vokasi_dan_fia_memakai_titik_baru():
+    from math import dist
+    from services.rute_motor import kampus, shortest_path
+
+    data = kampus()
+    areas = dict(data["areas"].values())
+    # Posisi halte dan gedung dalam koordinat meter peta lokal.
+    assert dist(data["points"][areas["Vokasi"]], (310, 995)) < 15
+    assert dist(data["points"][areas["FIA"]], (738, 1040)) < 25
+    for node in areas.values():
+        assert shortest_path(data["graph"], node, areas["Vokasi"])
+        assert shortest_path(data["graph"], areas["Vokasi"], node)
