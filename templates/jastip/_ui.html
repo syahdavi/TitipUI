@@ -20,8 +20,8 @@
 {% endmacro %}
 {% macro status_badge(status) %}
   {% set colors = {'terbuka':'bg-blue-100 text-blue-900', 'negosiasi':'bg-yellow-100 text-yellow-900',
-    'disetujui':'bg-indigo-100 text-indigo-900', 'sedang_dibeli':'bg-orange-100 text-orange-900',
-    'siap_diantar':'bg-purple-100 text-purple-900', 'selesai':'bg-green-100 text-green-900',
+    'disetujui':'bg-amber-100 text-amber-900', 'sedang_dibeli':'bg-orange-100 text-orange-900',
+    'siap_diantar':'bg-teal-100 text-teal-900', 'selesai':'bg-green-100 text-green-900',
     'dibatalkan':'bg-slate-200 text-slate-700'} %}
   <span class="inline-flex rounded-full px-3 py-1 text-sm font-semibold {{ colors.get(status, '') }}">{{ status|replace('_',' ')|capitalize }}</span>
 {% endmacro %}

@@ -1,8 +1,10 @@
+{% from "_ikon.html" import ikon %}
+{% set menus = [('home','Beranda','index'),('siaran','Siaran','broadcast.feed'),('jastip','Open Jastip','jastip.list_agents'),('pesanan','Pesanan','orders.my_orders'),('dashboard','Dashboard','dashboard.index')] %}
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>{% block title %}TitipUI — Jastip Antar-Kantin UI{% endblock %}</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
@@ -11,23 +13,23 @@
         extend: {
           colors: {
             navy: {
-              DEFAULT: '#0F172A',
-              light: '#1E293B',
-              border: '#334155',
+              DEFAULT: '#382417',
+              light: '#573925',
+              border: '#78563e',
             },
             makara: {
-              DEFAULT: '#FACC15',
-              hover: '#EAB308',
-              soft: '#FEF9C3',
+              DEFAULT: '#ffce83',
+              hover: '#ffc06c',
+              soft: '#fff0d7',
             },
-            canvas: '#F8FAFC',
-            surface: '#FFFFFF',
+            canvas: '#f7f1e9',
+            surface: '#fffcf8',
             ink: {
-              DEFAULT: '#0F172A',
-              muted: '#475569',
-              subtle: '#64748B',
+              DEFAULT: '#382417',
+              muted: '#66503e',
+              subtle: '#78624e',
             },
-            line: '#E2E8F0',
+            line: '#decfbd',
             success: '#16A34A',
           },
           fontFamily: {
@@ -68,66 +70,33 @@
       vertical-align: middle;
     }
   </style>
+  <link rel="icon" href="{{ url_for('static', filename='brand/titipui.svg', v='makara-jakun') }}" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/titipui.css', v='kopi') }}">
 </head>
 <body class="bg-canvas text-ink font-body antialiased">
   <div class="min-h-screen flex flex-col">
 
-    <!-- Navbar Atas (Design System Variasi A — Modern Kampus UI) -->
-    <header class="sticky top-0 z-30 bg-navy border-b border-navy-border">
-      <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-3 lg:py-0 lg:h-20 flex flex-wrap items-center justify-between gap-4">
-        <a href="{{ url_for('index') }}" class="flex items-center gap-3 shrink-0">
-          <div class="w-10 h-10 rounded-xl bg-makara flex items-center justify-center text-navy">
-            <span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">lunch_dining</span>
-          </div>
-          <span class="font-headline text-headline-md text-white tracking-tight">Titip<span class="text-makara">UI</span></span>
-        </a>
-
-        <nav aria-label="Navigasi Utama" class="flex flex-wrap items-center gap-4 lg:gap-8">
-          <a href="{{ url_for('broadcast.feed') }}"
-             class="text-label-md transition-colors whitespace-nowrap {% if request.endpoint and request.endpoint.startswith('broadcast.') %}text-makara{% else %}text-slate-200 hover:text-makara{% endif %}">
-            Menu Siaran
+    <header class="mast">
+      <div class="mast-inner">
+        <a class="wordmark" href="{{ url_for('index') }}"><img width="38" height="38" alt="" src="{{ url_for('static', filename='brand/titipui.svg', v='makara-jakun') }}">Titip<span>UI</span></a>
+        <nav class="app-nav" aria-label="Menu utama">
+          {% for key,label,endpoint in menus %}
+          <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint or (request.blueprint and request.blueprint == endpoint.split('.')[0]) %}aria-current="page"{% endif %}>
+            {{ ikon(key) }}<span>{{ label }}</span>
           </a>
-          <a href="{{ url_for('jastip.list_agents') }}"
-             class="text-label-md transition-colors whitespace-nowrap {% if request.endpoint and request.endpoint.startswith('jastip.') %}text-makara{% else %}text-slate-200 hover:text-makara{% endif %}">
-            Open Jastip
-          </a>
-          <a href="{{ url_for('orders.my_orders') }}"
-             class="text-label-md transition-colors whitespace-nowrap {% if request.endpoint and request.endpoint.startswith('orders.') %}text-makara{% else %}text-slate-200 hover:text-makara{% endif %}">
-            Pesanan Saya
-          </a>
-          <a href="{{ url_for('dashboard.index') }}"
-             class="text-label-md transition-colors whitespace-nowrap {% if request.endpoint and request.endpoint.startswith('dashboard.') %}text-makara{% else %}text-slate-200 hover:text-makara{% endif %}">
-            Dashboard
-          </a>
-          <a href="{{ url_for('profile.my_profile') }}"
-             class="text-label-md transition-colors whitespace-nowrap {% if request.endpoint and request.endpoint.startswith('profile.') %}text-makara{% else %}text-slate-200 hover:text-makara{% endif %}">
-            Profil
-          </a>
+          {% endfor %}
         </nav>
-
-        <div class="flex items-center gap-3 shrink-0">
-          {% if user %}
-            <a href="{{ url_for('profile.my_profile') }}" class="text-label-md text-slate-200 hover:text-white whitespace-nowrap hidden sm:inline">
-              Halo, <strong class="text-makara font-semibold">{{ user["nama"] }}</strong>
-            </a>
-            <a href="{{ url_for('auth.logout') }}"
-               class="px-4 py-2 rounded-lg border border-navy-border text-label-md text-white hover:bg-navy-light transition-colors whitespace-nowrap">
-              Logout
-            </a>
-          {% else %}
-            <a href="{{ url_for('auth.login') }}"
-               class="px-5 py-2.5 rounded-lg border text-label-md transition-colors whitespace-nowrap {% if request.endpoint == 'auth.login' %}border-makara text-makara bg-navy-light{% else %}border-navy-border text-white hover:bg-navy-light{% endif %}">
-              Login
-            </a>
-            <a href="{{ url_for('auth.register') }}"
-               class="px-5 py-2.5 rounded-lg bg-makara hover:bg-makara-hover text-label-md text-navy font-bold transition-colors whitespace-nowrap">
-              Daftar
-            </a>
-          {% endif %}
+        <div class="account">
+        {% if user %}
+          <a href="{{ url_for('profile.my_profile') }}">{{ ikon('profil') }} Profil</a>
+          <a class="account-secondary" href="{{ url_for('auth.logout') }}">Keluar</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}">{{ ikon('profil') }} Masuk</a>
+          <a class="account-secondary" href="{{ url_for('auth.register') }}">Daftar</a>
+        {% endif %}
         </div>
       </div>
     </header>
-
     <!-- Area Flash Messages -->
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
