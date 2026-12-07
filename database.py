@@ -32,6 +32,22 @@ def close_db(error=None):
         db.close()
 
 
+def upgrade_slot_dates():
+    """Isi tanggal jadwal lama dari waktu pembuatannya di zona WIB."""
+    db = get_db()
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        columns = db.execute("PRAGMA table_info(open_jastips)").fetchall()
+        if not columns:
+            raise ValueError("Database belum berisi tabel Open Jastip.")
+        if "service_date" not in {column["name"] for column in columns}:
+            db.execute("ALTER TABLE open_jastips ADD COLUMN service_date TEXT")
+        db.execute("""
+            UPDATE open_jastips SET service_date = date(created_at, '+7 hours')
+            WHERE service_date IS NULL
+        """)
+
+
 def init_db():
     """Membuat ulang seluruh tabel berdasarkan file `schema.sql`."""
     db = get_db()
