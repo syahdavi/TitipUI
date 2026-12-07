@@ -52,7 +52,7 @@ def number(raw, label, minimum=0):
 
 def canteens():
     """Ambil pilihan kantin untuk filter dan formulir."""
-    return get_db().execute("SELECT id, nama_kantin, jam_buka FROM canteens ORDER BY nama_kantin").fetchall()
+    return get_db().execute("SELECT id, nama_kantin, fakultas, jam_buka FROM canteens ORDER BY nama_kantin").fetchall()
 
 
 @jastip_bp.get("/")
