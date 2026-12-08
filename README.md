@@ -18,7 +18,7 @@ Di TitipUI, Andi bisa menyiarkan titipan atau memilih jadwal yang dibuka Bunga. 
 
 ## Dua cara menitip
 
-Pemesanan kantin secara daring sudah ada di UI. Contohnya, CanPlus menyediakan katalog gerai, pembayaran digital, serta pilihan ambil sendiri atau diantar ke gedung. TitipUI berangkat dari perjalanan mahasiswa yang sudah direncanakan. Orang yang akan ke kantin bisa membuka jadwal sebelum ada pesanan, sementara orang yang ingin menitip bisa lebih dahulu menawarkan ongkos kepada teman yang searah. [Cara kerja CanPlus](https://www.canplus.id/)
+TitipUI berangkat dari perjalanan mahasiswa yang sudah direncanakan. Orang yang akan ke kantin bisa membuka jadwal sebelum ada pesanan, sementara orang yang ingin menitip bisa lebih dahulu menawarkan ongkos kepada orang yang searah.
 
 - **Menu Siaran** memungkinkan penitip menyiarkan pesanan. Agen dapat langsung mengambil pesanan atau menawarkan fee.
 - **Open Jastip** memungkinkan agen memilih kantin, tanggal, jam, area antar dan kuota. Daftar agen menampilkan hari ini menurut WIB. Pilih tanggal lain untuk mencari jadwal berikutnya. Setiap jadwal harus berada dalam jam operasional kantin.
@@ -137,5 +137,3 @@ Ketika Bunga menyetujui titipan, formulir mengirim permintaan ke blueprint Flask
 - Rifky Syahdavi Juaksha (@syahdavi)
 - Calvin Lionel (@calvinlionel066)
 - Naufal Faiz Raditya (@naufalfaiz66)
-
-Tenggat pengumpulan 10 Desember 2026 pukul 23.59 WIB.
