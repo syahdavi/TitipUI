@@ -2,6 +2,12 @@
 
 TitipUI menghubungkan mahasiswa UI yang ingin memesan makanan dari kantin lain dengan mahasiswa lain yang sedang berada di sana. Penitip dan agen menyepakati fee, melihat biaya makan dari struk, dan mengonfirmasi serah-terima dengan PIN.
 
+## Beranda TitipUI
+
+| Beranda di HP | Beranda di laptop |
+| --- | --- |
+| <img src="docs/pratinjau/beranda-hp.jpg" width="210" alt="Beranda HP dengan empat pintasan layanan dan peta kampus di bawahnya"> | <img src="docs/pratinjau/beranda-laptop.jpg" width="600" alt="Beranda laptop dengan pintasan layanan dan peta 14 lokasi kampus berdampingan"> |
+
 ## Mengapa titip makanan lintas fakultas?
 
 Di kampus UI Depok, pilihan makan tersebar di sekitar 360 gerai, termasuk kantin fakultas, perpustakaan, dan asrama. Banyak menu yang terkenal dan viral di sosmed dan bahkan di radio kampus. RTC UI, misalnya, merekomendasikan ayam lodho di Takor FISIP dan ayam geprek di Kansas FIB.[Rekomendasi kuliner RTC UI](https://rtc.ui.ac.id/2023/03/04/bingung-mau-makan-apa-ini-dia-rekomendasi-makanan-yang-wajib-kalian-coba-di-kantin-universitas-indonesia-versi-kolega-rtc/)
@@ -11,12 +17,6 @@ Di kampus UI Depok, pilihan makan tersebar di sekitar 360 gerai, termasuk kantin
 Di TitipUI, Andi bisa menyiarkan titipan atau memilih jadwal yang dibuka Bunga. Bunga menentukan kuota dan tawaran ongkos awal sesuai kemampuannya membawa makanan. Keduanya menyepakati ongkos titip akhir dan melihat jumlah yang harus dibayar saat bertemu. Besar permintaan mahasiswa untuk jasa titip makanan ini sangatlah besar di kalangan teman-teman kami, dan kalangan mahasiswa yang ingin penghasilan tambahan juga banyak, itulah mengapa kami memilih TitipUI sebagai proyek akhir kami.
 
 **Inspirasi.** Kami mendapatkan ide awal dan pencerahan dari salah satu proyek yang sudah ada di sekitar UI, yaitu UIsuruh. Yang berupa layanan jasa bantuan untuk urusan harian anak kos di sekitaran Universitas Indonesia. [Website UIsuruh/Disuruh](https://disuruh.com)
-
-## Beranda TitipUI
-
-| Beranda di HP | Beranda di laptop |
-| --- | --- |
-| <img src="docs/pratinjau/beranda-hp.jpg" width="210" alt="Beranda HP dengan empat pintasan layanan dan peta kampus di bawahnya"> | <img src="docs/pratinjau/beranda-laptop.jpg" width="600" alt="Beranda laptop dengan pintasan layanan dan peta 14 lokasi kampus berdampingan"> |
 
 ## Dua cara menitip
 
