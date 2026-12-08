@@ -46,7 +46,7 @@ Laptop menjalankan aplikasi Python. Di HP, cukup buka Safari atau Chrome.
 
 **Kalau halaman tidak terbuka:** coba alamat jaringan yang sama di browser laptop. Jika berhasil di laptop saja, cek kembali koneksi Wi-Fi atau hotspot dan izinkan koneksi masuk untuk Python jika firewall meminta. Alamat `127.0.0.1` pada HP mengarah ke HP itu sendiri.
 
-## Menjalankan di laptop
+## Menjalankan di laptop dan PC
 
 Contoh ini menggunakan Python 3.12. Kalau belum punya salinan proyek, jalankan:
 
