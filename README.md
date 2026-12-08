@@ -2,6 +2,12 @@
 
 TitipUI menghubungkan mahasiswa UI yang ingin memesan makanan dari kantin lain dengan mahasiswa lain yang sedang berada di sana. Penitip dan agen menyepakati fee, melihat biaya makan dari struk, dan mengonfirmasi serah-terima dengan PIN.
 
+## Mengapa titip makanan lintas fakultas?
+
+Menu favorit tersebar di kantin fakultas yang berbeda. Pada Maret 2023, radio kampus RTC UI merekomendasikan ayam lodho dari Takor FISIP dalam liputannya tentang kuliner kantin UI. [Rekomendasi kuliner RTC UI](https://rtc.ui.ac.id/2023/03/04/bingung-mau-makan-apa-ini-dia-rekomendasi-makanan-yang-wajib-kalian-coba-di-kantin-universitas-indonesia-versi-kolega-rtc/)
+
+Bayangkan mahasiswa Fasilkom ingin mencoba menu itu saat jeda kelasnya pendek. Mahasiswa lain yang sudah di kantin dan searah bisa membelikan dengan ongkos titip. Di TitipUI, penitip dapat menyiarkan keinginannya atau memilih jadwal agen. Keduanya melihat titik temu, biaya, dan status pada pesanan yang sama.
+
 ## Main Web TitipUI
 
 | Beranda di HP | Beranda di laptop |
@@ -84,7 +90,19 @@ Penitip menyiarkan pesanan, lalu agen dapat mengambil langsung atau menawarkan f
 
 Mahasiswa mendaftar dan masuk, melihat profil, lalu saling memberi rating setelah pesanan selesai. Dashboard merangkum aktivitas pesanan dan fee agen. [Akun](routes/auth.py) · [Profil dan rating](routes/profile.py) · [Dashboard](routes/dashboard.py) · [Tes dashboard](tests/test_dashboard.py)
 
-Flask menangani permintaan web, SQLite menyimpan transaksi, dan Jinja mengisi halaman HTML. Struktur tabel ada di `schema.sql`, data contoh di `seed.py`, dan pengujian di `tests/`.
+### Contoh perubahan yang dapat ditelusuri
+
+- **Davi** — [Menguji dua persetujuan serentak untuk satu kuota terakhir](https://github.com/syahdavi/TitipUI/commit/824befc8a61b9a825e5295db2d9008f28f7da308).
+- **Calvin** — [Menambahkan kalkulator rekomendasi fee dan pengujiannya](https://github.com/syahdavi/TitipUI/commit/ea60c72275ba86660e47a02ff403df0e44fc3a1e).
+- **Naufal** — [Menambahkan endpoint JSON untuk dashboard](https://github.com/syahdavi/TitipUI/commit/438a6eb6fad34a48d98475e2bc92022d2c2173f9).
+
+## Bagaimana pesanan diproses
+
+Ketika Bunga menyetujui titipan, formulir mengirim permintaan ke blueprint Flask untuk Open Jastip. Pemisahan blueprint memudahkan penelusuran dari tombol ke rute yang menangani tindakan. Setelah perubahan tersimpan di SQLite, kedua akun membaca status dari basis data yang sama. Jinja menampilkan halaman detail, sedangkan dashboard mengambil JSON melalui `fetch` agar grafik bisa diperbarui tanpa memuat ulang halaman. [Rute jadwal](routes/jastip.py) · [Dashboard](routes/dashboard.py)
+
+**Mengapa transaksi SQLite?** Aplikasi demo bisa menyimpan pesanan di satu berkas tanpa server basis data terpisah. Saat hanya ada satu tempat, dua persetujuan bisa datang hampir bersamaan. `BEGIN IMMEDIATE` memulai transaksi tulis sebelum pemeriksaan kuota. Pembaruan bersyarat hanya berhasil selama jadwal terbuka dan masih tersedia. Kuota, PIN, dan perubahan status disimpan dalam satu transaksi. [Logika persetujuan](routes/jastip.py) · [Tes kuota](tests/test_jastip_tracking.py)
+
+**Mengapa Dijkstra?** Untuk menampilkan rute, aplikasi perlu memilih rangkaian ruas jalan yang saling terhubung. Graf kampus memuat arah dan panjang ruas sebagai bobot nonnegatif. Dijkstra mengambil simpul berbiaya terkecil dari antrean prioritas, lalu menelusuri kembali simpul pendahulu untuk menggambar rute. Rekomendasi fee dihitung terpisah berdasarkan zona dan estimasi belanja. [Rute kampus](services/rute_motor.py) · [Rekomendasi fee](services/fee_calculator.py)
 
 ## Tim D10 · DDP1 Gasal 2026/2027
 
