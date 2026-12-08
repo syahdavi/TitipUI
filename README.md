@@ -2,6 +2,23 @@
 
 TitipUI menghubungkan mahasiswa UI yang ingin memesan makanan dari kantin lain dengan teman yang sedang berada di sana. Penitip dan agen menyepakati fee, melihat biaya makan dari struk, lalu mengonfirmasi serah-terima dengan PIN.
 
+## Buka TitipUI di HP
+
+Laptop menjalankan aplikasi Python. Di HP, cukup buka Safari atau Chrome.
+
+1. Sambungkan laptop dan HP ke Wi-Fi yang sama, atau aktifkan hotspot HP lalu sambungkan laptop ke hotspot itu.
+2. Kalau ini pertama kali menjalankan proyek, ikuti [instalasi dan penyiapan database](#menjalankan-di-mac-atau-linux) di laptop. Jika server sudah berjalan, tekan **Ctrl+C** di terminal server.
+3. Dari folder repo, dengan lingkungan Python aktif, jalankan perintah berikut. Biarkan terminal ini terbuka selama demo.
+
+   ```bash
+   python -m flask --app app run --host 0.0.0.0 --port 5050
+   ```
+
+4. Di terminal, cari baris **Running on** yang berisi alamat IP jaringan laptop. Misalnya, jika tertulis `http://192.168.1.23:5050`, ketik alamat lengkap itu di browser HP. Salin angka dari terminalmu karena IP bisa berganti saat pindah jaringan.
+5. Setelah beranda muncul, buka **Open Jastip** untuk melihat jadwal. Untuk mencoba sebagai penitip, masuk dengan `andi.pratama@ui.ac.id` dan kata sandi demo `demo1234`.
+
+**Kalau halaman tidak terbuka:** coba alamat jaringan yang sama di browser laptop. Jika berhasil di laptop saja, cek kembali koneksi Wi-Fi atau hotspot dan izinkan koneksi masuk untuk Python jika firewall meminta. Alamat `127.0.0.1` pada HP mengarah ke HP itu sendiri.
+
 ## Pratinjau aplikasi
 
 | Beranda di HP | Beranda di laptop |
@@ -48,11 +65,24 @@ Buka http://127.0.0.1:5050 dari browser pada komputer yang menjalankan aplikasi.
 
 ## Kode dan pembagian workflow
 
-| Workflow | Anggota | Bagian | Lokasi kode |
-|---|---|---|---|
-| 1 | Naufal Faiz Raditya | Akun, profil, rating dan dashboard | `routes/auth.py`, `routes/profile.py`, `routes/dashboard.py` |
-| 2 | Calvin Lionel | Menu Siaran, rekomendasi fee dan batas COD | `routes/broadcast.py`, `services/fee_calculator.py`, `services/cod_limit.py` |
-| 3 | Rifky Syahdavi Juaksha (Davi) | Open Jastip, kuota, pelacakan pesanan, PIN, struk dan peta rute kampus | `routes/jastip.py`, `routes/orders.py`, `services/order_service.py`, `services/upload.py`, `services/rute_motor.py` |
+### 1. Rifky Syahdavi Juaksha (Davi) · Open Jastip dan perjalanan pesanan
+
+| Bagian | Yang bisa dicoba | Kode dan pengujian |
+| --- | --- | --- |
+| Jadwal agen | Pilih kantin, tanggal WIB, jam layanan, area antar, dan kuota. Cari jadwal dengan filter kantin dan tanggal. | [Jadwal dan filter](routes/jastip.py) · [Migrasi jadwal lama](tests/test_upgrade_jadwal.py) |
+| Persetujuan dan kuota | Setujui permintaan terakhir, lihat jadwal menjadi penuh, lalu batalkan sebelum belanja untuk mengembalikan kuota. | [Persetujuan](routes/jastip.py) · [Tes kuota dan pelacakan](tests/test_jastip_tracking.py) |
+| Pelacakan dan PIN | Ikuti status belanja dari kedua akun. Saat serah-terima, agen memasukkan PIN dari layar penitip. | [Detail pesanan](routes/orders.py) · [Aturan perubahan status](services/order_service.py) |
+| Struk dan total COD | Unggah bukti belanja, masukkan harga aktual, lalu cek total harga dan fee pada detail pesanan. | [Validasi unggahan](services/upload.py) · [Tes berkas struk](tests/test_upload.py) |
+| Peta dan rute kampus | Lihat 14 lokasi di beranda, sorot kantin lewat filter, lalu pilih tujuan untuk melihat rute antararea. | [Perhitungan rute](services/rute_motor.py) · [Tes peta](tests/test_peta.py) |
+| Beranda HP dan laptop | Buka empat layanan dari beranda dan bandingkan tata letak peta di kedua ukuran layar. | [Beranda](templates/index.html) · [Navigasi bersama](templates/base.html) |
+
+### 2. Calvin Lionel · Menu Siaran dan biaya titip
+
+Penitip menyiarkan pesanan, lalu agen dapat mengambil langsung atau menawarkan fee. Rekomendasi fee memperhitungkan selisih zona dan estimasi belanja. Batas COD membantu membatasi nilai belanja sesuai riwayat akun. [Menu Siaran](routes/broadcast.py) · [Rekomendasi fee](services/fee_calculator.py) · [Batas COD](services/cod_limit.py) · [Tes penawaran](tests/test_broadcast.py)
+
+### 3. Naufal Faiz Raditya · Akun, reputasi dan dashboard
+
+Mahasiswa mendaftar dan masuk, melihat profil, lalu saling memberi rating setelah pesanan selesai. Dashboard merangkum aktivitas pesanan dan fee agen. [Akun](routes/auth.py) · [Profil dan rating](routes/profile.py) · [Dashboard](routes/dashboard.py) · [Tes dashboard](tests/test_dashboard.py)
 
 Flask menangani permintaan web, SQLite menyimpan transaksi, dan Jinja mengisi halaman HTML. Struktur tabel ada di `schema.sql`, data contoh di `seed.py`, dan pengujian di `tests/`.
 
