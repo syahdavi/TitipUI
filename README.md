@@ -6,7 +6,7 @@ TitipUI menghubungkan mahasiswa UI yang ingin memesan makanan dari kantin lain d
 
 | Beranda di HP | Beranda di laptop |
 | --- | --- |
-| <img src="docs/pratinjau/beranda-hp.jpg" width="240" alt="Beranda HP dengan empat pintasan layanan dan peta kampus di bawahnya"> | <img src="docs/pratinjau/beranda-laptop.jpg" width="600" alt="Beranda laptop dengan pintasan layanan dan peta 14 lokasi kampus berdampingan"> |
+| <img src="docs/pratinjau/beranda-hp.jpg" width="210" alt="Beranda HP dengan empat pintasan layanan dan peta kampus di bawahnya"> | <img src="docs/pratinjau/beranda-laptop.jpg" width="600" alt="Beranda laptop dengan pintasan layanan dan peta 14 lokasi kampus berdampingan"> |
 
 ## Dua cara menitip
 
