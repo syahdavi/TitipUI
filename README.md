@@ -2,6 +2,12 @@
 
 TitipUI menghubungkan mahasiswa UI yang ingin memesan makanan dari kantin lain dengan teman yang sedang berada di sana. Penitip dan agen menyepakati fee, melihat biaya makan dari struk, lalu mengonfirmasi serah-terima dengan PIN.
 
+## Pratinjau aplikasi
+
+| Beranda di HP | Open Jastip di laptop |
+| --- | --- |
+| <img src="docs/pratinjau/beranda-hp.jpg" width="260" alt="Beranda TitipUI dengan empat layanan dan peta 14 lokasi kampus UI"> | <img src="docs/pratinjau/open-jastip.jpg" width="610" alt="Open Jastip menampilkan filter tanggal WIB, peta KANTEK, dan jadwal agen di FT"> |
+
 ## Dua cara menitip
 
 - **Menu Siaran** memungkinkan penitip menyiarkan pesanan. Agen dapat langsung mengambil pesanan atau menawarkan fee.
@@ -38,11 +44,11 @@ Buka http://127.0.0.1:5050 dari browser pada komputer yang menjalankan aplikasi.
 
 ## Kode dan pembagian workflow
 
-| Workflow | Bagian | Lokasi kode |
-|---|---|---|
-| 1 | Akun, profil, rating dan dashboard | `routes/auth.py`, `routes/profile.py`, `routes/dashboard.py` |
-| 2 | Menu Siaran, rekomendasi fee dan batas COD | `routes/broadcast.py`, `services/fee_calculator.py`, `services/cod_limit.py` |
-| 3 | Open Jastip, kuota, tracking, PIN dan struk | `routes/jastip.py`, `routes/orders.py`, `services/order_service.py`, `services/upload.py` |
+| Workflow | Anggota | Bagian | Lokasi kode |
+|---|---|---|---|
+| 1 | Naufal Faiz Raditya | Akun, profil, rating dan dashboard | `routes/auth.py`, `routes/profile.py`, `routes/dashboard.py` |
+| 2 | Calvin Lionel | Menu Siaran, rekomendasi fee dan batas COD | `routes/broadcast.py`, `services/fee_calculator.py`, `services/cod_limit.py` |
+| 3 | Rifky Syahdavi Juaksha (Davi) | Open Jastip, kuota, pelacakan pesanan, PIN, struk dan peta rute kampus | `routes/jastip.py`, `routes/orders.py`, `services/order_service.py`, `services/upload.py`, `services/rute_motor.py` |
 
 Flask menangani permintaan web, SQLite menyimpan transaksi, dan Jinja mengisi halaman HTML. Struktur tabel ada di `schema.sql`, data contoh di `seed.py`, dan pengujian di `tests/`.
 
