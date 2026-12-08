@@ -74,6 +74,16 @@ Di Windows, buat lingkungan dengan `py -3.12 -m venv .venv`, lalu aktifkan dari 
 
 Flask menangani permintaan web, sedangkan SQLite tersedia bersama Python. pytest digunakan untuk menjalankan pengujian. Browser menggunakan internet untuk memuat Tailwind, font, dan grafik Chart.js. Gambar rute kampus dibuat oleh aplikasi dari data jalan yang tersimpan di repo.
 
+### Pengujian otomatis
+
+Jalankan `python -m pytest -q` dari folder repo. Tes transaksi menggunakan database sementara. Untuk memeriksa alur yang paling sensitif secara khusus, jalankan:
+
+```bash
+python -m pytest -q tests/test_jastip_tracking.py tests/test_upgrade_jadwal.py tests/test_peta.py
+```
+
+Tes tersebut mencakup dua persetujuan yang memperebutkan satu kuota, pengembalian kuota saat pembatalan, PIN saat serah-terima, migrasi tanggal jadwal lama, dan penanda 14 kantin. GitHub Actions menjalankan seluruh tes pada pull request ke `main` serta setiap push ke `main`. Hasilnya dapat dilihat di tab **Actions**. [Konfigurasi pengujian](.github/workflows/tests.yml)
+
 ## Mencoba satu transaksi
 
 Gunakan dua sesi browser agar agen dan penitip bisa melihat transaksi yang sama. Contoh berikut menggunakan data demo dari `python seed.py`.
