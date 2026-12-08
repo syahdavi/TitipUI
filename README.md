@@ -4,11 +4,13 @@ TitipUI menghubungkan mahasiswa UI yang ingin memesan makanan dari kantin lain d
 
 ## Mengapa titip makanan lintas fakultas?
 
-Di kampus UI Depok, pilihan makan tersebar di sekitar 360 gerai, termasuk kantin fakultas, perpustakaan, dan asrama. Beberapa menu cukup dikenal sampai dibahas oleh radio kampus. RTC UI, misalnya, merekomendasikan ayam lodho di Takor FISIP dan ayam geprek di Kansas FIB. [Laporan Sustainability at UI 2025](https://sustainability.ui.ac.id/ui-sdgs-initiatives/sdgs-2-2025/) · [Rekomendasi kuliner RTC UI](https://rtc.ui.ac.id/2023/03/04/bingung-mau-makan-apa-ini-dia-rekomendasi-makanan-yang-wajib-kalian-coba-di-kantin-universitas-indonesia-versi-kolega-rtc/)
+Di kampus UI Depok, pilihan makan tersebar di sekitar 360 gerai, termasuk kantin fakultas, perpustakaan, dan asrama. Banyak menu yang terkenal dan viral di sosmed dan bahkan di radio kampus. RTC UI, misalnya, merekomendasikan ayam lodho di Takor FISIP dan ayam geprek di Kansas FIB.[Rekomendasi kuliner RTC UI](https://rtc.ui.ac.id/2023/03/04/bingung-mau-makan-apa-ini-dia-rekomendasi-makanan-yang-wajib-kalian-coba-di-kantin-universitas-indonesia-versi-kolega-rtc/)
 
 **Ilustrasi penggunaan.** Andi baru melihat unggahan tentang ayam lodho Takor. Ia ingin mencobanya, tetapi harus kembali ke kelas di Fasilkom dalam setengah jam. Bunga sedang makan di Takor dan akan melewati Fasilkom. Ia mau membelikan satu porsi untuk mendapat tambahan uang saku. Kendalanya, Andi perlu tahu siapa yang bisa dititipi, sedangkan Bunga perlu tahu jam dan titik temu sebelum menyanggupi.
 
-Di TitipUI, Andi bisa menyiarkan titipan atau memilih jadwal yang dibuka Bunga. Bunga menentukan kuota sesuai kemampuannya membawa makanan. Keduanya menyepakati ongkos titip dan melihat jumlah yang harus dibayar saat bertemu. Besar permintaan mahasiswa dan tambahan penghasilan mereka belum diukur.
+Di TitipUI, Andi bisa menyiarkan titipan atau memilih jadwal yang dibuka Bunga. Bunga menentukan kuota dan tawaran ongkos awal sesuai kemampuannya membawa makanan. Keduanya menyepakati ongkos titip akhir dan melihat jumlah yang harus dibayar saat bertemu. Besar permintaan mahasiswa untuk jasa titip makanan ini sangatlah besar di kalangan teman-teman kami, dan kalangan mahasiswa yang ingin penghasilan tambahan juga banyak, itulah mengapa kami memilih TitipUI sebagai proyek akhir kami.
+
+**Inspirasi.** Kami mendapatkan ide awal dan pencerahan dari salah satu proyek yang sudah ada di sekitar UI, yaitu UIsuruh. Yang berupa layanan jasa bantuan untuk urusan harian anak kos di sekitaran Universitas Indonesia. [Website UIsuruh/Disuruh](https://disuruh.com)
 
 ## Beranda TitipUI
 
@@ -17,8 +19,6 @@ Di TitipUI, Andi bisa menyiarkan titipan atau memilih jadwal yang dibuka Bunga. 
 | <img src="docs/pratinjau/beranda-hp.jpg" width="210" alt="Beranda HP dengan empat pintasan layanan dan peta kampus di bawahnya"> | <img src="docs/pratinjau/beranda-laptop.jpg" width="600" alt="Beranda laptop dengan pintasan layanan dan peta 14 lokasi kampus berdampingan"> |
 
 ## Dua cara menitip
-
-TitipUI berangkat dari perjalanan mahasiswa yang sudah direncanakan. Orang yang akan ke kantin bisa membuka jadwal sebelum ada pesanan, sementara orang yang ingin menitip bisa lebih dahulu menawarkan ongkos kepada orang yang searah.
 
 - **Menu Siaran** memungkinkan penitip menyiarkan pesanan. Agen dapat langsung mengambil pesanan atau menawarkan fee.
 - **Open Jastip** memungkinkan agen memilih kantin, tanggal, jam, area antar dan kuota. Daftar agen menampilkan hari ini menurut WIB. Pilih tanggal lain untuk mencari jadwal berikutnya. Setiap jadwal harus berada dalam jam operasional kantin.
