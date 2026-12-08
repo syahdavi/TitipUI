@@ -4,14 +4,18 @@ TitipUI menghubungkan mahasiswa UI yang ingin memesan makanan dari kantin lain d
 
 ## Pratinjau aplikasi
 
-| Beranda di HP | Open Jastip di laptop |
+| Beranda di HP | Beranda di laptop |
 | --- | --- |
-| <img src="docs/pratinjau/beranda-hp.jpg" width="260" alt="Beranda TitipUI dengan empat layanan dan peta 14 lokasi kampus UI"> | <img src="docs/pratinjau/open-jastip.jpg" width="610" alt="Open Jastip menampilkan filter tanggal WIB, peta KANTEK, dan jadwal agen di FT"> |
+| <img src="docs/pratinjau/beranda-hp.jpg" width="240" alt="Beranda HP dengan empat pintasan layanan dan peta kampus di bawahnya"> | <img src="docs/pratinjau/beranda-laptop.jpg" width="600" alt="Beranda laptop dengan pintasan layanan dan peta 14 lokasi kampus berdampingan"> |
 
 ## Dua cara menitip
 
 - **Menu Siaran** memungkinkan penitip menyiarkan pesanan. Agen dapat langsung mengambil pesanan atau menawarkan fee.
 - **Open Jastip** memungkinkan agen memilih kantin, tanggal, jam, area antar dan kuota. Daftar agen menampilkan hari ini menurut WIB. Pilih tanggal lain untuk mencari jadwal berikutnya. Setiap jadwal harus berada dalam jam operasional kantin.
+
+| Siaran · penawaran ongkos titip | Open Jastip · pencarian jadwal |
+| --- | --- |
+| <img src="docs/pratinjau/siaran-penawaran.jpg" width="420" alt="Pesanan Soto Betawi dari FEB ke Fasilkom dengan peta rute, usulan fee, dan formulir penawaran"> | <img src="docs/pratinjau/open-jastip.jpg" width="420" alt="Filter tanggal WIB dan kantin KANTEK dengan peta dan hasil pencarian jadwal agen"> |
 
 ## Menjalankan di Mac atau Linux
 
