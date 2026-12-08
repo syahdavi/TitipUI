@@ -1,8 +1,8 @@
 # TitipUI
 
-TitipUI menghubungkan mahasiswa UI yang ingin memesan makanan dari kantin lain dengan teman yang sedang berada di sana. Penitip dan agen menyepakati fee, melihat biaya makan dari struk, lalu mengonfirmasi serah-terima dengan PIN.
+TitipUI menghubungkan mahasiswa UI yang ingin memesan makanan dari kantin lain dengan mahasiswa lain yang sedang berada di sana. Penitip dan agen menyepakati fee, melihat biaya makan dari struk, dan mengonfirmasi serah-terima dengan PIN.
 
-## Pratinjau aplikasi
+## Main Web TitipUI
 
 | Beranda di HP | Beranda di laptop |
 | --- | --- |
