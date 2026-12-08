@@ -34,7 +34,7 @@ Jadi TitipUI ditujukan kepada mahasiswa yang ingin membeli makanan dari kantin f
 Laptop menjalankan aplikasi Python. Di HP, cukup buka Safari atau Chrome.
 
 1. Sambungkan laptop dan HP ke Wi-Fi yang sama, atau aktifkan hotspot HP lalu sambungkan laptop ke hotspot itu.
-2. Kalau ini pertama kali menjalankan proyek, ikuti [instalasi dan penyiapan database](#menjalankan-di-mac-atau-linux) di laptop. Jika server sudah berjalan, tekan **Ctrl+C** di terminal server.
+2. Kalau ini pertama kali menjalankan proyek, ikuti [instalasi dan penyiapan database](#menjalankan-di-laptop) di laptop. Jika server sudah berjalan, tekan **Ctrl+C** di terminal server.
 3. Dari folder repo, dengan lingkungan Python aktif, jalankan perintah berikut. Biarkan terminal ini terbuka selama demo.
 
    ```bash
@@ -46,7 +46,7 @@ Laptop menjalankan aplikasi Python. Di HP, cukup buka Safari atau Chrome.
 
 **Kalau halaman tidak terbuka:** coba alamat jaringan yang sama di browser laptop. Jika berhasil di laptop saja, cek kembali koneksi Wi-Fi atau hotspot dan izinkan koneksi masuk untuk Python jika firewall meminta. Alamat `127.0.0.1` pada HP mengarah ke HP itu sendiri.
 
-## Menjalankan di Mac atau Linux
+## Menjalankan di laptop
 
 Contoh ini menggunakan Python 3.12. Kalau belum punya salinan proyek, jalankan:
 
@@ -55,13 +55,29 @@ git clone https://github.com/syahdavi/TitipUI.git
 cd TitipUI
 ```
 
-Dari folder repo, siapkan lingkungan Python:
+### Windows
+
+Buka **Command Prompt (cmd)** di folder repo. Dengan Python 3.12 terpasang, jalankan:
+
+```bat
+py -3.12 -m venv .venv
+.venv\Scripts\activate.bat
+python -m pip install -r requirements.txt
+```
+
+Lanjutkan ke [penyiapan database dan server](#siapkan-database-dan-jalankan-server).
+
+### Mac atau Linux
+
+Dari folder repo, jalankan:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
+
+### Siapkan database dan jalankan server
 
 Untuk database baru, jalankan `python seed.py` sekali agar tersedia kantin dan akun demo. Perintah itu membuat ulang seluruh tabel. **Jika sudah mempunyai database dari versi sebelumnya**, gunakan `python -m flask --app app upgrade-jadwal` untuk memigrasikan jadwal. Jadwal lama memakai tanggal pembuatannya dalam WIB dan pesanan tetap terhubung melalui ID semula. Untuk memperbarui daftar kantin lama, jalankan `python seed.py --kantin`.
 
@@ -71,8 +87,6 @@ python -m flask --app app run --port 5050
 ```
 
 Buka http://127.0.0.1:5050 dari browser pada komputer yang menjalankan aplikasi.
-
-Di Windows, buat lingkungan dengan `py -3.12 -m venv .venv`, lalu aktifkan dari Command Prompt dengan `.venv\Scripts\activate.bat`. Perintah `python` berikutnya sama.
 
 Flask menangani permintaan web, sedangkan SQLite tersedia bersama Python. pytest digunakan untuk menjalankan pengujian. Browser menggunakan internet untuk memuat Tailwind, font, dan grafik Chart.js. Gambar rute kampus dibuat oleh aplikasi dari data jalan yang tersimpan di repo.
 
