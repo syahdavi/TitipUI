@@ -2,13 +2,23 @@
 
 TitipUI menghubungkan mahasiswa UI yang ingin memesan makanan dari kantin lain dengan mahasiswa lain yang sedang berada di sana. Penitip dan agen menyepakati fee, melihat biaya makan dari struk, dan mengonfirmasi serah-terima dengan PIN.
 
-## Main Web TitipUI
+## Mengapa titip makanan lintas fakultas?
+
+Di kampus UI Depok, pilihan makan tersebar di sekitar 360 gerai, termasuk kantin fakultas, perpustakaan, dan asrama. Beberapa menu cukup dikenal sampai dibahas oleh radio kampus. RTC UI, misalnya, merekomendasikan ayam lodho di Takor FISIP dan ayam geprek di Kansas FIB. [Laporan Sustainability at UI 2025](https://sustainability.ui.ac.id/ui-sdgs-initiatives/sdgs-2-2025/) · [Rekomendasi kuliner RTC UI](https://rtc.ui.ac.id/2023/03/04/bingung-mau-makan-apa-ini-dia-rekomendasi-makanan-yang-wajib-kalian-coba-di-kantin-universitas-indonesia-versi-kolega-rtc/)
+
+**Ilustrasi penggunaan.** Andi baru melihat unggahan tentang ayam lodho Takor. Ia ingin mencobanya, tetapi harus kembali ke kelas di Fasilkom dalam setengah jam. Bunga sedang makan di Takor dan akan melewati Fasilkom. Ia mau membelikan satu porsi untuk mendapat tambahan uang saku. Kendalanya, Andi perlu tahu siapa yang bisa dititipi, sedangkan Bunga perlu tahu jam dan titik temu sebelum menyanggupi.
+
+Di TitipUI, Andi bisa menyiarkan titipan atau memilih jadwal yang dibuka Bunga. Bunga menentukan kuota sesuai kemampuannya membawa makanan. Keduanya menyepakati ongkos titip dan melihat jumlah yang harus dibayar saat bertemu. Besar permintaan mahasiswa dan tambahan penghasilan mereka belum diukur.
+
+## Beranda TitipUI
 
 | Beranda di HP | Beranda di laptop |
 | --- | --- |
 | <img src="docs/pratinjau/beranda-hp.jpg" width="210" alt="Beranda HP dengan empat pintasan layanan dan peta kampus di bawahnya"> | <img src="docs/pratinjau/beranda-laptop.jpg" width="600" alt="Beranda laptop dengan pintasan layanan dan peta 14 lokasi kampus berdampingan"> |
 
 ## Dua cara menitip
+
+Pemesanan kantin secara daring sudah ada di UI. Contohnya, CanPlus menyediakan katalog gerai, pembayaran digital, serta pilihan ambil sendiri atau diantar ke gedung. TitipUI berangkat dari perjalanan mahasiswa yang sudah direncanakan. Orang yang akan ke kantin bisa membuka jadwal sebelum ada pesanan, sementara orang yang ingin menitip bisa lebih dahulu menawarkan ongkos kepada teman yang searah. [Cara kerja CanPlus](https://www.canplus.id/)
 
 - **Menu Siaran** memungkinkan penitip menyiarkan pesanan. Agen dapat langsung mengambil pesanan atau menawarkan fee.
 - **Open Jastip** memungkinkan agen memilih kantin, tanggal, jam, area antar dan kuota. Daftar agen menampilkan hari ini menurut WIB. Pilih tanggal lain untuk mencari jadwal berikutnya. Setiap jadwal harus berada dalam jam operasional kantin.
@@ -36,7 +46,14 @@ Laptop menjalankan aplikasi Python. Di HP, cukup buka Safari atau Chrome.
 
 ## Menjalankan di Mac atau Linux
 
-Gunakan Python 3.12 atau lebih baru. Jalankan perintah berikut dari folder repo.
+Contoh ini menggunakan Python 3.12. Kalau belum punya salinan proyek, jalankan:
+
+```bash
+git clone https://github.com/syahdavi/TitipUI.git
+cd TitipUI
+```
+
+Dari folder repo, siapkan lingkungan Python:
 
 ```bash
 python3 -m venv .venv
@@ -53,13 +70,30 @@ python -m flask --app app run --port 5050
 
 Buka http://127.0.0.1:5050 dari browser pada komputer yang menjalankan aplikasi.
 
+Di Windows, buat lingkungan dengan `py -3.12 -m venv .venv`, lalu aktifkan dari Command Prompt dengan `.venv\Scripts\activate.bat`. Perintah `python` berikutnya sama.
+
+Flask menangani permintaan web, sedangkan SQLite tersedia bersama Python. pytest digunakan untuk menjalankan pengujian. Browser menggunakan internet untuk memuat Tailwind, font, dan grafik Chart.js. Gambar rute kampus dibuat oleh aplikasi dari data jalan yang tersimpan di repo.
+
+### Pengujian otomatis
+
+Jalankan `python -m pytest -q` dari folder repo. Tes transaksi menggunakan database sementara. Untuk memeriksa alur yang paling sensitif secara khusus, jalankan:
+
+```bash
+python -m pytest -q tests/test_jastip_tracking.py tests/test_upgrade_jadwal.py tests/test_peta.py
+```
+
+Tes tersebut mencakup dua persetujuan yang memperebutkan satu kuota, pengembalian kuota saat pembatalan, PIN saat serah-terima, migrasi tanggal jadwal lama, dan penanda 14 kantin. GitHub Actions menjalankan seluruh tes pada pull request ke `main` serta setiap push ke `main`. Hasilnya dapat dilihat di tab **Actions**. [Konfigurasi pengujian](.github/workflows/tests.yml)
+
 ## Mencoba satu transaksi
 
-1. Masuk sebagai agen dengan `bunga.lestari@ui.ac.id`. Buka **Open Jastip → Buka jadwal**. Pilih besok, jam 11.00–13.00 WIB, kuota satu.
-2. Di jendela privat, masuk sebagai penitip dengan `andi.pratama@ui.ac.id`. Kedua akun demo memakai kata sandi `demo1234`. Pilih tanggal besok dan titip satu pesanan.
-3. Agen menyetujui dari **Pesanan Saya → Sebagai Agen**. Cek bahwa jadwal menjadi penuh, lalu tekan **Mulai beli**.
-4. Unggah foto struk dan masukkan harga sebenarnya. Penitip mengecek jumlah pembayaran COD dan memberikan PIN setelah menerima makanan dan membayar.
-5. Agen memasukkan PIN dari layar penitip. Setelah selesai, kedua pihak dapat memberi rating.
+Gunakan dua sesi browser agar agen dan penitip bisa melihat transaksi yang sama. Contoh berikut menggunakan data demo dari `python seed.py`.
+
+1. Masuk sebagai Bunga (`bunga.lestari@ui.ac.id`) di jendela biasa dan Andi (`andi.pratama@ui.ac.id`) di jendela privat. Kata sandi kedua akun adalah `demo1234`. Catat total fee Bunga pada **Dashboard** sebelum memulai.
+2. Sebagai Bunga, pilih **Open Jastip → Buka jadwal**. Pilih kantin FISIP untuk besok, pukul 11.00–13.00 WIB, area antar Fasilkom, kuota 1, dan tarif tetap Rp5.000.
+3. Sebagai Andi, cari jadwal besok di FISIP. Pilih jadwal Bunga dan titip satu ayam lodho dengan estimasi Rp20.000. Pilih Fasilkom, isi lokasi “Lobi Gedung A”, dan tentukan jam 12.00.
+4. Sebagai Bunga, buka **Pesanan Saya → Sebagai Agen → Lihat detail → Setujui**. Jadwal itu kini penuh. Pada detail pesanan, pilih **Mulai beli**, unggah foto struk percobaan (JPG, PNG, atau WebP hingga 2 MB), lalu masukkan harga aktual Rp22.000.
+5. Di layar Andi, muat ulang detail dan cek total COD **Rp27.000** (Rp22.000 makanan + Rp5.000 ongkos titip). Setelah simulasi pembayaran dan serah-terima, baca PIN dari layar Andi dan masukkan di layar Bunga.
+6. Pesanan kini berstatus **Selesai**. Kedua akun bisa saling memberi rating. Buka kembali dashboard Bunga dan cek bahwa total fee bertambah **Rp5.000**.
 
 [Tampilan jadwal](docs/anggota-3/open-jastip.jpg) · [Pesanan Saya](docs/anggota-3/pesanan-saya.jpg) · [Contoh rincian COD](docs/anggota-3/struk-cod.jpg). Gambar berasal dari versi awal sebelum penambahan tanggal.
 
@@ -84,7 +118,19 @@ Penitip menyiarkan pesanan, lalu agen dapat mengambil langsung atau menawarkan f
 
 Mahasiswa mendaftar dan masuk, melihat profil, lalu saling memberi rating setelah pesanan selesai. Dashboard merangkum aktivitas pesanan dan fee agen. [Akun](routes/auth.py) · [Profil dan rating](routes/profile.py) · [Dashboard](routes/dashboard.py) · [Tes dashboard](tests/test_dashboard.py)
 
-Flask menangani permintaan web, SQLite menyimpan transaksi, dan Jinja mengisi halaman HTML. Struktur tabel ada di `schema.sql`, data contoh di `seed.py`, dan pengujian di `tests/`.
+### Contoh perubahan yang dapat ditelusuri
+
+- **Davi** — [Menguji dua persetujuan serentak untuk satu kuota terakhir](https://github.com/syahdavi/TitipUI/commit/824befc8a61b9a825e5295db2d9008f28f7da308).
+- **Calvin** — [Menambahkan kalkulator rekomendasi fee dan pengujiannya](https://github.com/syahdavi/TitipUI/commit/ea60c72275ba86660e47a02ff403df0e44fc3a1e).
+- **Naufal** — [Menambahkan endpoint JSON untuk dashboard](https://github.com/syahdavi/TitipUI/commit/438a6eb6fad34a48d98475e2bc92022d2c2173f9).
+
+## Bagaimana pesanan diproses
+
+Ketika Bunga menyetujui titipan, formulir mengirim permintaan ke blueprint Flask untuk Open Jastip. Pemisahan blueprint memudahkan penelusuran dari tombol ke rute yang menangani tindakan. Setelah perubahan tersimpan di SQLite, kedua akun membaca status dari basis data yang sama. Jinja menampilkan halaman detail, sedangkan dashboard mengambil JSON melalui `fetch` agar grafik bisa diperbarui tanpa memuat ulang halaman. [Rute jadwal](routes/jastip.py) · [Dashboard](routes/dashboard.py)
+
+**Mengapa transaksi SQLite?** Aplikasi demo bisa menyimpan pesanan di satu berkas tanpa server basis data terpisah. Saat hanya ada satu tempat, dua persetujuan bisa datang hampir bersamaan. `BEGIN IMMEDIATE` memulai transaksi tulis sebelum pemeriksaan kuota. Pembaruan bersyarat hanya berhasil selama jadwal terbuka dan masih tersedia. Kuota, PIN, dan perubahan status disimpan dalam satu transaksi. [Logika persetujuan](routes/jastip.py) · [Tes kuota](tests/test_jastip_tracking.py)
+
+**Mengapa Dijkstra?** Untuk menampilkan rute, aplikasi perlu memilih rangkaian ruas jalan yang saling terhubung. Graf kampus memuat arah dan panjang ruas sebagai bobot nonnegatif. Dijkstra mengambil simpul berbiaya terkecil dari antrean prioritas, lalu menelusuri kembali simpul pendahulu untuk menggambar rute. Rekomendasi fee dihitung terpisah berdasarkan zona dan estimasi belanja. [Rute kampus](services/rute_motor.py) · [Rekomendasi fee](services/fee_calculator.py)
 
 ## Tim D10 · DDP1 Gasal 2026/2027
 

@@ -28,7 +28,7 @@
     </div>
     {% if db_ready %}
     <div class="campus-live">
-      <a href="{{ url_for('broadcast.feed') }}"><strong>{{ stats.open_orders }}</strong> pesanan aktif</a>
+      <a href="{{ url_for('broadcast.feed') }}"><strong>{{ stats.open_orders }}</strong> siaran aktif</a>
       <a href="{{ url_for('jastip.list_agents') }}"><strong>{{ stats.open_slots }}</strong> jadwal terbuka hari ini</a>
     </div>
     {% endif %}

@@ -73,6 +73,15 @@ def test_jadwal_dan_persetujuan(users):
     assert "wa.me/" not in buyer.get(f"/orders/{oid}").text
 
 
+def test_titipan_pribadi_tidak_menambah_jumlah_siaran_di_beranda(users):
+    buyer, _, _ = users
+    # Data demo berisi dua siaran terbuka dan satu siaran dengan tawaran fee.
+    label = "<strong>3</strong> siaran aktif"
+    assert label in buyer.get("/").text
+    assert order(buyer, 1).status_code == 302
+    assert label in buyer.get("/").text
+
+
 def test_titip_sampai_rating(users):
     buyer, runner, stranger = users
     slot(runner, unlimited="on", is_negotiable="on")
