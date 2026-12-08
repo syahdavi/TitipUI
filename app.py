@@ -3,7 +3,7 @@
 import sqlite3
 from flask import Flask, flash, redirect, render_template, request, url_for
 
-from constants import SLOT_OPEN, STATUS_NEGOSIASI, STATUS_TERBUKA
+from constants import SLOT_OPEN, SOURCE_BROADCAST, STATUS_NEGOSIASI, STATUS_TERBUKA
 from database import close_db, get_db, upgrade_slot_dates
 from helpers import current_user
 from routes.auth import auth_bp
@@ -21,7 +21,7 @@ app.cli.command("upgrade-jadwal")(upgrade_slot_dates)
 # Tutup koneksi SQLite otomatis setiap selesai menangani request
 app.teardown_appcontext(close_db)
 
-# Daftarkan seluruh Blueprint (6 modul dari 3 anggota)
+# Daftarkan modul halaman dan layanan TitipUI.
 app.register_blueprint(auth_bp)
 app.register_blueprint(profile_bp)
 app.register_blueprint(dashboard_bp)
@@ -69,8 +69,8 @@ def index():
             "SELECT COUNT(*) FROM canteens"
         ).fetchone()[0]
         stats["open_orders"] = db.execute(
-            "SELECT COUNT(*) FROM orders WHERE status IN (?, ?)",
-            (STATUS_TERBUKA, STATUS_NEGOSIASI),
+            "SELECT COUNT(*) FROM orders WHERE source_type = ? AND status IN (?, ?)",
+            (SOURCE_BROADCAST, STATUS_TERBUKA, STATUS_NEGOSIASI),
         ).fetchone()[0]
         stats["open_slots"] = db.execute(
             "SELECT COUNT(*) FROM open_jastips WHERE status = ? AND service_date = date('now', '+7 hours')",
