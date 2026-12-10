@@ -134,12 +134,6 @@ Penitip menyiarkan pesanan, lalu agen dapat mengambil langsung atau menawarkan f
 
 Mahasiswa mendaftar dan masuk, melihat profil, lalu saling memberi rating setelah pesanan selesai. Dashboard merangkum aktivitas pesanan dan fee agen. [Akun](routes/auth.py) · [Profil dan rating](routes/profile.py) · [Dashboard](routes/dashboard.py) · [Tes dashboard](tests/test_dashboard.py)
 
-### Contoh perubahan yang dapat ditelusuri
-
-- **Davi** — [Menguji dua persetujuan serentak untuk satu kuota terakhir](https://github.com/syahdavi/TitipUI/commit/824befc8a61b9a825e5295db2d9008f28f7da308).
-- **Calvin** — [Menambahkan kalkulator rekomendasi fee dan pengujiannya](https://github.com/syahdavi/TitipUI/commit/ea60c72275ba86660e47a02ff403df0e44fc3a1e).
-- **Naufal** — [Menambahkan endpoint JSON untuk dashboard](https://github.com/syahdavi/TitipUI/commit/438a6eb6fad34a48d98475e2bc92022d2c2173f9).
-
 ## Bagaimana pesanan diproses
 
 Ketika Bunga menyetujui titipan, formulir mengirim permintaan ke blueprint Flask untuk Open Jastip. Pemisahan blueprint memudahkan penelusuran dari tombol ke rute yang menangani tindakan. Setelah perubahan tersimpan di SQLite, kedua akun membaca status dari basis data yang sama. Jinja menampilkan halaman detail, sedangkan dashboard mengambil JSON melalui `fetch` agar grafik bisa diperbarui tanpa memuat ulang halaman. [Rute jadwal](routes/jastip.py) · [Dashboard](routes/dashboard.py)
@@ -147,6 +141,13 @@ Ketika Bunga menyetujui titipan, formulir mengirim permintaan ke blueprint Flask
 **Mengapa transaksi SQLite?** Aplikasi demo bisa menyimpan pesanan di satu berkas tanpa server basis data terpisah. Saat hanya ada satu tempat, dua persetujuan bisa datang hampir bersamaan. `BEGIN IMMEDIATE` memulai transaksi tulis sebelum pemeriksaan kuota. Pembaruan bersyarat hanya berhasil selama jadwal terbuka dan masih tersedia. Kuota, PIN, dan perubahan status disimpan dalam satu transaksi. [Logika persetujuan](routes/jastip.py) · [Tes kuota](tests/test_jastip_tracking.py)
 
 **Mengapa Dijkstra?** Untuk menampilkan rute, aplikasi perlu memilih rangkaian ruas jalan yang saling terhubung. Graf kampus memuat arah dan panjang ruas sebagai bobot nonnegatif. Dijkstra mengambil simpul berbiaya terkecil dari antrean prioritas, lalu menelusuri kembali simpul pendahulu untuk menggambar rute. Rekomendasi fee dihitung terpisah berdasarkan zona dan estimasi belanja. [Rute kampus](services/rute_motor.py) · [Rekomendasi fee](services/fee_calculator.py)
+
+## Video demonstrasi
+
+[Tonton demo TitipUI di YouTube](https://youtu.be/6H6Wc5ETXSE)
+
+Durasi video kurang lebih 8 menit, berisi latar belakang masalah,
+penggunaan TitipUI di HP, dan penjelasan arsitektur dan cara kerja aplikasi.
 
 ## Tim D10 · DDP1 Gasal 2026/2027
 
